@@ -603,6 +603,10 @@
   }
   .sello-grande img { width: 100%; height: 100%; display: block; }
   @media (prefers-reduced-motion: reduce) { .sello-grande { animation: none; } }
+  .input-telefono[readonly] {
+    background: #F3EEEA; color: #6B5B5B; cursor: default;
+    border-color: #E3D3D3; box-shadow: none; transform: none;
+  }
 </style>
 </head>
 <body>
@@ -644,7 +648,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxQchCtqbJ5gkovFnrD5MRL
 /* Número de versión de la página. Se muestra chiquito en la pantalla del
  * Punto 1 (abajo a la derecha de la tarjeta). Cambialo acá con cada
  * actualización que subas. */
-const APP_VERSION = "V2.3";
+const APP_VERSION = "V2.4";
 
 /* Imágenes de sello por punto. Poné los archivos en site/img/ con estos
  * nombres, o cambiá las rutas acá. Si un punto no tiene imagen, se muestra
@@ -737,6 +741,7 @@ function mensajeUbicacion(p) {
 function renderFormulario() {
   const esPrimerPunto = punto === 1;
   const guardado = leerGuardado();
+  const bloqueo = guardado.tel ? "readonly" : "";
   const bloqueRecordado = guardado.tel
     ? `<p class="recordado">👋 ¡Hola${guardado.nombre ? ", " + primerNombre(guardado.nombre) : ""}! Ya tenemos tu número.<br>
          <button type="button" class="enlace-cambiar" onclick="olvidarDatos()">¿No sos vos? Cambiar</button></p>`
@@ -747,12 +752,12 @@ function renderFormulario() {
     ${bloqueRecordado}
     <form id="formSello">
       <label class="etiqueta-campo" for="campoTelefono">Número de teléfono</label>
-      <input id="campoTelefono" type="tel" name="telefono" placeholder="Ej: 1122334455" required value="${guardado.tel}"
+      <input id="campoTelefono" type="tel" name="telefono" placeholder="Ej: 1122334455" required value="${guardado.tel}" ${bloqueo}
              inputmode="numeric" pattern="[0-9]*" maxlength="12" class="input-telefono"
              oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)">
       ${esPrimerPunto ? `
       <label class="etiqueta-campo" for="campoNombre">Nombre y apellido</label>
-      <input id="campoNombre" type="text" name="nombre" placeholder="Ej: Juan Pérez" required value="${guardado.nombre}"
+      <input id="campoNombre" type="text" name="nombre" placeholder="Ej: Juan Pérez" required value="${guardado.nombre}" ${bloqueo}
              maxlength="30" class="input-telefono"
              oninput="filtrarNombre(this)">` : ""}
       <button type="submit" id="btnSellar" class="boton-principal">Sellar</button>

@@ -999,7 +999,8 @@ function renderFormulario() {
   const bloqueo = guardado.tel ? "readonly" : "";
   const reconocido = !esPrimerPunto && !!guardado.tel;
   const bloqueRecordado = guardado.tel
-    ? `<p class="recordado"><span class="hola">👋 ¡Hola${guardado.nombre ? ", " + primerNombre(guardado.nombre) : ""}!</span><br>Ya tenemos tu número.</p>`
+    ? `<p class="recordado"><span class="hola">👋 ¡Hola${guardado.nombre ? ", " + primerNombre(guardado.nombre) : ""}!</span><br>
+         <button type="button" class="enlace-cambiar" onclick="olvidarDatos()">¿No sos vos? Cambiar</button></p>`
     : "";
   contenido.innerHTML = `
     <h2>${nombrePunto(punto)}</h2>

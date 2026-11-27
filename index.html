@@ -650,7 +650,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxQchCtqbJ5gkovFnrD5MRL
 /* Número de versión de la página. Se muestra chiquito en la pantalla del
  * Punto 1 (abajo a la derecha de la tarjeta). Cambialo acá con cada
  * actualización que subas. */
-const APP_VERSION = "V2.6";
+const APP_VERSION = "V2.7";
 
 /* Imágenes de sello por punto. Poné los archivos en site/img/ con estos
  * nombres, o cambiá las rutas acá. Si un punto no tiene imagen, se muestra
@@ -817,7 +817,7 @@ function filtrarNombre(el) {
 
 async function onSubmitFormulario(ev) {
   ev.preventDefault();
-  prepararSanta(); // se prepara acá, dentro del toque, para que el celular permita el audio después
+  prepararSonidos(punto === CONFIG.totalPuntos); // dentro del toque, para que el celular permita el audio después
   const telefono = document.getElementById("campoTelefono").value.trim();
   const nombreEl = document.getElementById("campoNombre");
   const nombre = nombreEl ? nombreEl.value.trim() : "";
@@ -1092,7 +1092,7 @@ function renderResultado(r) {
 
   if (r.completo) {
     fireworksEffect();
-    reproducirSanta(playFireworksSound);
+    reproducirFinal(() => reproducirSanta(playFireworksSound));
     vibrar([100, 150, 60, 150, 100, 150, 60, 150, 100]);
   } else {
     reproducirSanta(reproducirSonidoAcierto);
@@ -1119,38 +1119,49 @@ function crearNieve() {
   document.body.appendChild(cont);
 }
 
-// ── SONIDO DE SANTA (img/Santa.mp3) ─────────────────────────────────────────
-// Si el archivo no existe o el celular bloquea el audio, suena el sonido
+// ── SONIDOS (img/Santa.mp3 en cada sello, img/Final.mp3 en el último) ───────
+// Si un archivo no existe o el celular bloquea el audio, suena el sonido
 // sintético de siempre.
 let audioSanta = null;
-let _santaSonando = false;
+let audioFinal = null;
 
-function prepararSanta() {
+function crearAudio(src) {
+  const a = { el: null, sonando: false };
   try {
-    _santaSonando = false;
-    audioSanta = new Audio("img/Santa.mp3");
-    audioSanta.preload = "auto";
-    audioSanta.muted = true; // "destraba" el audio sin que se escuche
-    const p = audioSanta.play();
+    a.el = new Audio(src);
+    a.el.preload = "auto";
+    a.el.muted = true; // "destraba" el audio sin que se escuche
+    const p = a.el.play();
     if (p && p.then) {
       p.then(() => {
-        if (!_santaSonando) { audioSanta.pause(); audioSanta.currentTime = 0; }
-        audioSanta.muted = false;
-      }).catch(() => { audioSanta.muted = false; });
+        if (!a.sonando) { a.el.pause(); a.el.currentTime = 0; }
+        a.el.muted = false;
+      }).catch(() => { a.el.muted = false; });
     }
-  } catch (e) { audioSanta = null; }
+  } catch (e) { a.el = null; }
+  return a;
 }
 
-function reproducirSanta(alFallar) {
-  if (!audioSanta) { alFallar(); return; }
+// Se llama dentro del toque en "Sellar". En el último punto solo se carga
+// Final.mp3; en los demás, Santa.mp3 (así no se descargan archivos de más).
+function prepararSonidos(esUltimoPunto) {
+  if (esUltimoPunto) audioFinal = crearAudio("img/Final.mp3");
+  else audioSanta = crearAudio("img/Santa.mp3");
+}
+
+function reproducirAudio(a, alFallar) {
+  if (!a || !a.el) { alFallar(); return; }
   try {
-    _santaSonando = true;
-    audioSanta.muted = false;
-    audioSanta.currentTime = 0;
-    const p = audioSanta.play();
+    a.sonando = true;
+    a.el.muted = false;
+    a.el.currentTime = 0;
+    const p = a.el.play();
     if (p && p.catch) p.catch(alFallar);
   } catch (e) { alFallar(); }
 }
+
+function reproducirSanta(alFallar) { reproducirAudio(audioSanta, alFallar); }
+function reproducirFinal(alFallar) { reproducirAudio(audioFinal, alFallar); }
 
 function escapeHtml(str) {
   const div = document.createElement("div");

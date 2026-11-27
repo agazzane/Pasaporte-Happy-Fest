@@ -2,666 +2,938 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mapa Mobiliario – Feria Abril 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>🎟️ Pasaporte Feria del Colegio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --armado:    #22c55e;
-    --armado-t:  #14532d;
-    --pendiente: #facc15;
-    --pend-t:    #713f12;
-    --sin-mob:   #e2e8f0;
-    --sin-mob-t: #94a3b8;
-    --bg:        #f0f4f8;
-    --font:      'DM Sans', system-ui, sans-serif;
+    --color-primario: #5B3DF5;
+    --color-secundario: #16B978;
+    --color-acento: #FF6B35;
+    --color-amarillo: #FFD447;
+    --color-rosa: #FF5C8A;
+    --color-fondo: #F4F1FF;
+    --color-texto: #24243A;
+    --papel: #FFFDF7;
   }
 
-  body { font-family: var(--font); background: var(--bg); min-height: 100vh; color: #1e293b; }
+  * { box-sizing: border-box; }
 
-  /* ── HEADER ── */
-  header {
-    background: #1e293b; color: white;
-    padding: 8px 12px 6px;
-    position: sticky; top: 0; z-index: 100;
-    box-shadow: 0 2px 8px rgba(0,0,0,.3);
-  }
-  header h1 { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
-  header p  { font-size: 12px; opacity: .65; margin-top: 1px; }
+  html, body { min-height: 100%; }
 
-  /* ── STATS BAR ── */
-  .stats {
-    display: flex; gap: 8px;
-    padding: 10px 14px;
-    background: #1e293b;
-    border-top: 1px solid rgba(255,255,255,.1);
-    overflow-x: auto; scrollbar-width: none;
-  }
-  .stats::-webkit-scrollbar { display: none; }
-  .stat-pill {
-    display: flex; align-items: center; gap: 6px;
-    background: rgba(255,255,255,.1);
-    border-radius: 20px; padding: 5px 12px;
-    white-space: nowrap; font-size: 12px; color: white;
-  }
-  .stat-pill .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .stat-pill strong { font-weight: 700; margin-left: 2px; }
-
-  /* ── TABS ── */
-  .tabs {
-    display: flex; background: white;
-    border-bottom: 2px solid #e2e8f0;
-    position: sticky; top: 70px; z-index: 90;
-  }
-  .tab-btn {
-    flex: 1; padding: 12px 8px;
-    font-size: 14px; font-weight: 600; font-family: var(--font);
-    border: none; background: none; cursor: pointer;
-    color: #64748b; border-bottom: 3px solid transparent;
-    margin-bottom: -2px; transition: all .2s;
-  }
-  .tab-btn.active { color: #1e293b; border-bottom-color: #1e293b; }
-
-  /* ── FILTROS ── */
-  .filters {
-    padding: 6px 10px; display: flex; gap: 8px;
-    overflow-x: auto; scrollbar-width: none;
-    background: white; border-bottom: 1px solid #e2e8f0;
-  }
-  .filters::-webkit-scrollbar { display: none; }
-  .filter-btn {
-    padding: 6px 14px; border-radius: 20px;
-    border: 2px solid #e2e8f0;
-    font-size: 13px; font-weight: 600; font-family: var(--font);
-    cursor: pointer; white-space: nowrap;
-    background: white; color: #64748b; transition: all .15s;
-  }
-  .filter-btn.active { border-color: #1e293b; color: #1e293b; background: #f8fafc; }
-  .filter-btn[data-f="ARMADO"].active    { border-color: var(--armado);    color: var(--armado-t);  background: #f0fdf4; }
-  .filter-btn[data-f="PENDIENTE"].active { border-color: #ca8a04;           color: var(--pend-t);    background: #fefce8; }
-
-  /* ── BUSCADOR ── */
-  .search-wrap {
-    padding: 6px 10px; background: white;
-    border-bottom: 1px solid #e2e8f0;
-  }
-  .search-wrap input {
-    width: 100%; padding: 9px 14px;
-    border: 2px solid #e2e8f0; border-radius: 8px;
-    font-size: 14px; font-family: var(--font);
-    outline: none; transition: border-color .2s;
-  }
-  .search-wrap input:focus { border-color: #94a3b8; }
-
-  /* ── FLOOR PANEL ── */
-  .floor { display: none; }
-  .floor.active { display: block; }
-
-  /* ── ZOOM ── */
-  .zoom-controls {
-    position: fixed; bottom: 24px; right: 16px;
-    z-index: 150; display: flex; flex-direction: column; gap: 6px;
-  }
-  .zoom-btn {
-    width: 44px; height: 44px; border-radius: 50%;
-    background: #1e293b; color: white; border: none;
-    font-size: 22px; font-weight: 700; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,.35);
-    font-family: var(--font); user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .zoom-btn:active { transform: scale(.92); }
-  .zoom-level { text-align: center; font-size: 11px; color: #64748b; font-weight: 600; }
-
-  /* ── GRID ── */
-  .map-scroll { overflow: auto; padding: 6px; -webkit-overflow-scrolling: touch; }
-  .map-inner {
-    transform-origin: top left; width: max-content;
-    transition: transform 0.15s ease; position: relative;
-  }
-  .map-bg { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 0; }
-  .grid { display: grid; gap: 2px; grid-auto-rows: 30px; position: relative; z-index: 1; }
-
-  /* ── STAND CELL ── */
-  .stand {
-    border-radius: 7px; padding: 3px;
-    cursor: pointer;
-    transition: transform .15s, box-shadow .15s;
-    border: 2px solid transparent;
-    width: 136px; height: 62px;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    text-align: center; position: relative; user-select: none;
-  }
-  .stand:active { transform: scale(.95); }
-
-  .stand[data-m="ARMADO"]    { background: var(--armado);    color: var(--armado-t);  box-shadow: 0 1px 4px rgba(0,0,0,.15); }
-  .stand[data-m="PENDIENTE"] { background: var(--pendiente); color: var(--pend-t);    box-shadow: 0 1px 4px rgba(0,0,0,.15); }
-  .stand[data-m=""]          { background: var(--sin-mob);   color: var(--sin-mob-t); border: 2px solid #cbd5e1; }
-
-  .stand.dimmed     { opacity: .18; pointer-events: none; }
-  .stand.highlighted { box-shadow: 0 0 0 3px #1e293b; transform: scale(1.06); z-index: 5; }
-
-  .stand .snum { font-size: 24px; font-weight: 700; line-height: 1; letter-spacing: -.5px; }
-  .stand .snomen {
-    font-size: 11px; font-weight: 600; line-height: 1.2;
-    margin-top: 2px; max-width: 100%;
-    word-break: break-word; opacity: .85;
+  body {
+    font-family: 'Quicksand', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: conic-gradient(var(--color-primario), var(--color-acento), var(--color-amarillo), var(--color-secundario), var(--color-rosa), var(--color-primario));
+    color: var(--color-texto);
+    margin: 0;
+    padding: 24px 14px;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .empty { min-width: 136px; min-height: 62px; background: transparent; }
+  body::before,
+  body::after {
+    content: none;
+  }
 
-  /* ── LEYENDA ── */
-  .legend { padding: 12px 14px 20px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .leg-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; font-weight: 500; }
-  .leg-dot { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+  .tarjeta {
+    position: relative;
+    background: var(--papel);
+    border-radius: 26px;
+    border: 2px solid #2E245E;
+    box-shadow:
+      0 0 0 6px rgba(255,255,255,.75),
+      0 18px 45px rgba(47,35,94,.18);
+    padding: 34px 22px 32px;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+    overflow: hidden;
+  }
 
-  /* ── MODAL ── */
-  .modal-overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,.55); z-index: 200;
-    align-items: flex-end; justify-content: center;
+  .tarjeta::before {
+    content: "SUCOVI";
+    position: absolute;
+    top: 17px;
+    right: -33px;
+    transform: rotate(38deg);
+    background: #F1F2F1;
+    color: #24243A;
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    padding: 4px 36px;
+    box-shadow: 0 3px 8px rgba(0,0,0,.16);
+    border-top: 3px solid #009246;
+    border-bottom: 3px solid #CE2B37;
   }
-  .modal-overlay.open { display: flex; }
-  .modal {
-    background: white; border-radius: 18px 18px 0 0;
-    padding: 20px 20px 36px; width: 100%; max-width: 480px;
-    animation: slideUp .25s ease; position: relative;
-  }
-  @keyframes slideUp {
-    from { transform: translateY(100%); }
-    to   { transform: translateY(0); }
-  }
-  .modal-handle {
-    width: 38px; height: 4px; background: #e2e8f0;
-    border-radius: 2px; margin: 0 auto 16px;
-  }
-  .modal-badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 12px; border-radius: 20px;
-    font-size: 12px; font-weight: 700; margin-bottom: 12px;
-  }
-  .modal-badge[data-m="ARMADO"]    { background: var(--armado);    color: var(--armado-t); }
-  .modal-badge[data-m="PENDIENTE"] { background: var(--pendiente); color: var(--pend-t); }
-  .modal-badge[data-m=""]          { background: var(--sin-mob);   color: var(--sin-mob-t); }
 
-  .modal h2        { font-size: 28px; font-weight: 700; }
-  .modal-nombre    { font-size: 18px; font-weight: 700; color: #1e293b; margin-top: 8px; }
-  .modal-desc      { font-size: 14px; color: #475569; margin-top: 6px; font-weight: 500; line-height: 1.5; }
-
-  /* ── BOTÓN CAMBIAR ESTADO ── */
-  .btn-toggle {
-    margin-top: 20px; width: 100%;
-    padding: 14px; border-radius: 12px;
-    border: none; font-size: 15px; font-weight: 700;
-    font-family: var(--font); cursor: pointer;
-    transition: all .2s; display: flex;
-    align-items: center; justify-content: center; gap: 8px;
-  }
-  .btn-toggle.to-armado    { background: var(--armado);    color: var(--armado-t); }
-  .btn-toggle.to-pendiente { background: var(--pendiente); color: var(--pend-t); }
-  .btn-toggle:active { transform: scale(.97); }
-  .btn-toggle:disabled { opacity: .6; cursor: not-allowed; }
-
-  .btn-spinner {
-    width: 18px; height: 18px;
-    border: 3px solid currentColor;
-    border-top-color: transparent;
+  .logo-envoltorio {
+    width: 116px;
+    height: 116px;
     border-radius: 50%;
-    animation: spin .6s linear infinite;
-    display: none;
+    margin: 2px auto 16px;
+    padding: 4px;
+    background: conic-gradient(var(--color-primario), var(--color-acento), var(--color-amarillo), var(--color-secundario), var(--color-primario));
+    box-shadow: 0 5px 0 rgba(91,61,245,.16), 0 9px 22px rgba(36,36,58,.18);
   }
-  .btn-toggle.loading .btn-spinner { display: inline-block; }
-  .btn-toggle.loading .btn-text    { display: none; }
 
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .modal-toast {
-    margin-top: 12px; padding: 10px 14px; border-radius: 8px;
-    font-size: 13px; font-weight: 600; text-align: center;
-    display: none;
+  .logo {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: white;
+    border: 5px solid white;
   }
-  .modal-toast.ok  { background: #f0fdf4; color: #15803d; display: block; }
-  .modal-toast.err { background: #fee2e2; color: #b91c1c; display: block; }
 
-  .modal-close {
-    position: absolute; top: 18px; right: 18px;
-    background: #f1f5f9; border: none; border-radius: 50%;
-    width: 32px; height: 32px; font-size: 18px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    color: #64748b; font-family: var(--font);
+  .barra-superior {
+    height: 7px;
+    width: 110px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-primario) 0 22px,
+      var(--color-amarillo) 22px 44px,
+      var(--color-acento) 44px 66px,
+      var(--color-secundario) 66px 88px
+    );
+    border-radius: 8px;
+    margin: 0 auto 20px;
+    box-shadow: 0 2px 0 rgba(46,36,94,.10);
+  }
+
+  h2 {
+    margin: 0 0 7px;
+    color: #33256D;
+    font-size: 29px;
+    line-height: 1.05;
+    font-family: 'Baloo 2', 'Quicksand', sans-serif;
+    font-weight: 700;
+  }
+
+  .subtitulo {
+    color: #6D6980;
+    font-size: 15px;
+    margin: 6px 0 14px;
+    line-height: 1.45;
+  }
+
+  .etiqueta-campo {
+    display: block;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    color: #5F5A72;
+    margin: 14px 2px 5px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+
+  .input-telefono {
+    font-size: 19px;
+    padding: 14px 16px;
+    width: 100%;
+    border: 2px solid #DDD8EC;
+    border-radius: 15px;
+    margin: 5px 0 3px;
+    outline: none;
+    display: block;
+    font-family: inherit;
+    background: white;
+    color: var(--color-texto);
+    box-shadow: inset 0 2px 5px rgba(45,36,82,.04);
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+
+  .input-telefono::placeholder { color: #AAA5B7; }
+
+  .input-telefono:focus {
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 4px rgba(91,61,245,.12);
+    transform: translateY(-1px);
+  }
+
+  .boton-principal {
+    font-family: 'Baloo 2', 'Quicksand', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    padding: 13px 32px;
+    border: 0;
+    border-radius: 15px;
+    background: linear-gradient(135deg, var(--color-primario), #7B5CFF);
+    color: #fff;
+    cursor: pointer;
+    width: 100%;
+    max-width: 280px;
+    margin-top: 16px;
+    box-shadow: 0 6px 0 #3D28AE, 0 10px 20px rgba(91,61,245,.20);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+
+  .boton-principal:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 #3D28AE, 0 13px 23px rgba(91,61,245,.22);
+  }
+
+  .boton-principal:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 #3D28AE, 0 5px 12px rgba(91,61,245,.18);
+  }
+
+  .boton-principal:disabled {
+    opacity: .75;
+    cursor: default;
+    transform: none;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255,255,255,.5);
+    border-top-color: #fff;
+    border-radius: 50%;
+    vertical-align: -2px;
+    margin-right: 6px;
+    animation: girar .7s linear infinite;
+  }
+
+  @keyframes girar { to { transform: rotate(360deg); } }
+
+  .boton-secundario {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 20px;
+    border: 2px solid #D7D1EA;
+    border-radius: 12px;
+    background: white;
+    color: var(--color-primario);
+    cursor: pointer;
+    margin-top: 10px;
+    box-shadow: 0 3px 0 #E6E1F1;
+  }
+
+  .aviso, .exito, .error-carga {
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.45;
+    box-shadow: 0 3px 10px rgba(35,30,70,.06);
+  }
+
+  .aviso {
+    background: #FCEAEA;
+    color: #A31E1E;
+    border: 1px solid #F0B3B3;
+  }
+
+  .exito {
+    background: #E9FBF2;
+    color: #087747;
+    border: 1px solid #A9E9CA;
+  }
+
+  .exito-principal {
+    font-size: 21px;
+    font-weight: 700;
+    padding: 17px 15px;
+    line-height: 1.3;
+  }
+
+  .animo {
+    font-size: 18px;
+    font-weight: 700;
+    color: #3B2B72;
+  }
+
+  .proxima-parada {
+    font-size: 17px;
+    font-weight: 600;
+    color: #3B2B72;
+    margin-bottom: 4px;
+  }
+
+  .error-carga {
+    background: #FFF0EF;
+    color: #9C2A1E;
+    border: 1px solid #F4B9B4;
+    text-align: left;
+    white-space: pre-wrap;
+  }
+
+  .contador {
+    display: inline-block;
+    font-size: 14px;
+    color: #4B4270;
+    background: #F0ECFF;
+    border: 1px solid #DDD5FF;
+    padding: 7px 12px;
+    border-radius: 999px;
+    margin: 3px 0 12px;
+  }
+
+  .ubicacion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: #55516A;
+    font-size: 15px;
+    font-weight: 600;
+    background: #F5F3FA;
+    border: 1px solid #E5E0F0;
+    padding: 9px 10px;
+    border-radius: 11px;
+  }
+
+  .ubicacion svg {
+    flex-shrink: 0;
+  }
+
+  .pista-cerrar {
+    font-size: 12px;
+    color: #9C97AC;
+    margin-top: 14px;
+  }
+
+  p { line-height: 1.4; }
+
+  /* ===== PASAPORTE ===== */
+  @keyframes stampIn {
+    0%   { transform: scale(3) rotate(-25deg); opacity: 0; }
+    55%  { transform: scale(.9) rotate(-6deg); opacity: 1; }
+    75%  { transform: scale(1.08) rotate(-11deg); }
+    100% { transform: scale(1) rotate(-9deg); opacity: 1; }
+  }
+
+  .pasaporte {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    margin: 22px 0 20px;
+    padding: 40px 12px 14px;
+    background:
+      radial-gradient(circle at 20% 25%, rgba(91,61,245,.05) 0 2px, transparent 3px),
+      radial-gradient(circle at 80% 70%, rgba(255,107,53,.05) 0 2px, transparent 3px),
+      #FFFDF4;
+    border: 2px dashed #8C7FB7;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 5px rgba(255,255,255,.55);
+  }
+
+  .pasaporte::before {
+    content: "✦  PASAPORTE DE LA FERIA  ✦";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 10px;
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #3B2B72;
+    letter-spacing: .7px;
+  }
+
+  .pasaporte::after {
+    content: "SELLOS";
+    position: absolute;
+    top: 11px;
+    right: 14px;
+    font-size: 8px;
+    font-weight: 800;
+    color: #9A91B3;
+    letter-spacing: 1.4px;
+  }
+
+  .casillero {
+    aspect-ratio: 1 / 1;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .casillero.vacio {
+    border: 2px dashed #BDB4D3;
+    background: rgba(255,255,255,.72);
+    color: #A9A1BA;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .casillero.vacio::after {
+    content: "FALTA";
+    position: absolute;
+    bottom: 5px;
+    left: 0;
+    right: 0;
+    font-size: 7px;
+    letter-spacing: 1px;
+    color: #B5ADC6;
+  }
+
+  .casillero.lleno {
+    border: 2px solid var(--color-secundario);
+    background: #EAF9F1;
+    box-shadow: 0 4px 0 rgba(22,185,120,.12);
+    transform: rotate(-4deg);
+  }
+
+  .casillero.lleno:nth-of-type(2n) { transform: rotate(4deg); }
+
+  .casillero.lleno img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .casillero .check {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--color-secundario);
+  }
+
+  .casillero.nuevo {
+    animation: stampIn .55s cubic-bezier(.36,1.7,.4,1) both;
+  }
+
+  @media (max-width: 380px) {
+    .tarjeta { padding: 28px 16px 26px; }
+    .logo-envoltorio { width: 100px; height: 100px; }
+    h2 { font-size: 26px; }
+    .pasaporte { gap: 7px; padding-left: 8px; padding-right: 8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .casillero.nuevo { animation: none; }
+    .spinner { animation: none; }
+    .loader-qr { animation: none; }
+  }
+
+  .version-tag {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #C9C3DC;
+    letter-spacing: .3px;
+    pointer-events: none;
+  }
+
+  #fireworksCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* ===== LOADER INICIAL (QR girando) ===== */
+  .loader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 18px;
+    background: linear-gradient(135deg, var(--color-primario), var(--color-rosa));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: opacity .35s ease;
+  }
+
+  .loader-overlay.oculto {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .loader-circulo {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,.18);
+  }
+
+  .loader-qr {
+    width: 58px;
+    height: 58px;
+    animation: girarQR 1.6s linear infinite;
+  }
+
+  .loader-qr rect {
+    fill: var(--color-primario);
+  }
+
+  @keyframes girarQR {
+    0%   { transform: rotateY(0deg); }
+    100% { transform: rotateY(360deg); }
+  }
+
+  .loader-texto {
+    color: #fff;
+    font-family: 'Baloo 2', 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    margin: 0;
   }
 </style>
 </head>
 <body>
+  <canvas id="fireworksCanvas"></canvas>
 
-<header>
-  <h1>🪑 Mapa de Mobiliario — Feria Abril 2026 v1.0</h1>
-  <p id="subtitle">Sincronizando datos...</p>
-</header>
-
-<div class="stats" id="statsBar">
-  <div class="stat-pill"><div class="dot" style="background:#64748b"></div>Cargando... <strong></strong></div>
-</div>
-
-<div class="tabs">
-  <button class="tab-btn active" onclick="switchFloor('pb', this)">🏠 Planta Baja</button>
-  <button class="tab-btn"        onclick="switchFloor('pa', this)">🏢 Planta Alta</button>
-</div>
-
-<div class="search-wrap">
-  <input type="search" id="searchInput" placeholder="Buscar por número o feriante..." oninput="applyFilters()">
-</div>
-
-<div class="filters" id="filterBar">
-  <button class="filter-btn active" data-f="todos"     onclick="setFilter('todos', this)">Todos</button>
-  <button class="filter-btn"        data-f="ARMADO"    onclick="setFilter('ARMADO', this)">✅ Armado</button>
-  <button class="filter-btn"        data-f="PENDIENTE" onclick="setFilter('PENDIENTE', this)">⏳ Pendiente</button>
-</div>
-
-<!-- ══════════════════ PLANTA BAJA ══════════════════ -->
-<div class="floor active" id="floor-pb">
-  <div class="map-scroll">
-    <div class="map-inner">
-      <svg class="map-bg" width="2050" height="1900" xmlns="http://www.w3.org/2000/svg">
-        <defs><style>.bg-label { font-family: 'DM Sans', sans-serif; font-weight: 700; }</style></defs>
-        <rect x="140" y="0" width="2050" height="290" fill="#bfdbfe" rx="6"/>
-        <rect x="0" y="70" width="138" height="400" fill="#60a5fa" rx="6"/>
-        <text class="bg-label" x="230" y="270" text-anchor="middle" fill="white" font-size="18" transform="rotate(-90,69,70)">ESCENARIO</text>
-        <rect x="0" y="0" width="138" height="196" fill="#cbd5e1" rx="4"/>
-        <text class="bg-label" x="69" y="100" text-anchor="middle" fill="#475569" font-size="15">ACCESO</text>
-        <text class="bg-label" x="69" y="116" text-anchor="middle" fill="#475569" font-size="15">PLANTA ALTA</text>
-        <text class="bg-label" x="69" y="132" text-anchor="middle" fill="#475569" font-size="13">(escalera)</text>
-        <text class="bg-label" x="1050" y="140" text-anchor="middle" fill="#1e3a5f" font-size="28">PATIO CUBIERTO</text>
-        <rect x="138" y="290" width="2050" height="1380" fill="#f0c8d8" rx="4"/>
-        <text class="bg-label" x="1120" y="700" text-anchor="middle" fill="#1e3a5f" font-size="28">PATIO</text>
-        <text class="bg-label" x="1120" y="750" text-anchor="middle" fill="#1e3a5f" font-size="28">DESCUBIERTO</text>
-        <rect x="0" y="196" width="138" height="1500" fill="#d4a0b5" rx="4"/>
-        <rect x="0" y="1550" width="138" height="130" fill="#cbd5e1" rx="4"/>
-        <text class="bg-label" x="69" y="1600" text-anchor="middle" fill="#475569" font-size="15">ACCESO</text>
-        <text class="bg-label" x="69" y="1616" text-anchor="middle" fill="#475569" font-size="15">PLANTA ALTA</text>
-        <text class="bg-label" x="69" y="1632" text-anchor="middle" fill="#475569" font-size="13">(escalera)</text>
-        <rect x="850" y="1220" width="1200" height="800" fill="#666666" rx="6"/>
-        <rect x="0" y="1670" width="620" height="300" fill="#bbf7d0" rx="4"/>
-        <rect x="1630" y="520" width="180" height="80" fill="#475569" rx="5"/>
-        <text class="bg-label" x="1725" y="570" text-anchor="middle" fill="white" font-size="28">MESA</text>
-        <rect x="1630" y="640" width="180" height="80" fill="#475569" rx="5"/>
-        <text class="bg-label" x="1725" y="690" text-anchor="middle" fill="white" font-size="28">MESA</text>
-        <rect x="1630" y="760" width="180" height="80" fill="#475569" rx="5"/>
-        <text class="bg-label" x="1725" y="810" text-anchor="middle" fill="white" font-size="28">MESA</text>
-        <rect x="1630" y="880" width="180" height="80" fill="#475569" rx="5"/>
-        <text class="bg-label" x="1725" y="930" text-anchor="middle" fill="white" font-size="28">MESA</text>
-        <rect x="1920" y="320" width="130" height="100" fill="#1e3a5f" rx="5"/>
-        <text class="bg-label" x="1980" y="380" text-anchor="middle" fill="white" font-size="28">DJ</text>
-        <rect x="1580" y="1150" width="165" height="64" fill="#64748b" rx="5"/>
-        <text class="bg-label" x="1660" y="1190" text-anchor="middle" fill="white" font-size="24">CAJAS</text>
-        <rect x="1800" y="980" width="300" height="240" fill="#1e3a5f" rx="5"/>
-        <text class="bg-label" x="1920" y="1080" text-anchor="middle" fill="white" font-size="24">STAND</text>
-        <text class="bg-label" x="1920" y="1130" text-anchor="middle" fill="white" font-size="24">VENTAS</text>
-        <text class="bg-label" x="1870" y="320" text-anchor="middle" fill="#1e3a5f" font-size="18">INGRESO</text>
-        <text class="bg-label" x="350" y="320" text-anchor="middle" fill="#1e3a5f" font-size="18">INGRESO</text>
-        <text class="bg-label" x="1190" y="320" text-anchor="middle" fill="#1e3a5f" font-size="18">INGRESO</text>
-        <text class="bg-label" x="740" y="1660" text-anchor="middle" fill="#1e3a5f" font-size="18">INGRESO</text>
-        <text class="bg-label" x="740" y="1890" text-anchor="middle" fill="#065f46" font-size="24">ENTRADA</text>
-        <text x="740" y="1750" text-anchor="middle" fill="#065f46" font-size="40">↕</text>
+  <div class="loader-overlay" id="loaderOverlay">
+    <div class="loader-circulo">
+      <svg class="loader-qr" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="2" width="8" height="8" rx="1.3"></rect>
+        <rect x="14" y="2" width="8" height="8" rx="1.3"></rect>
+        <rect x="2" y="14" width="8" height="8" rx="1.3"></rect>
+        <rect x="14" y="14" width="3" height="3"></rect>
+        <rect x="19" y="14" width="3" height="3"></rect>
+        <rect x="14" y="19" width="3" height="3"></rect>
+        <rect x="19" y="19" width="3" height="3"></rect>
       </svg>
-      <div class="grid" id="grid-pb"></div>
     </div>
+    <p class="loader-texto">Cargando tu pasaporte...</p>
   </div>
-</div>
 
-<!-- ══════════════════ PLANTA ALTA ══════════════════ -->
-<div class="floor" id="floor-pa">
-  <div class="map-scroll">
-    <div class="map-inner">
-      <svg class="map-bg" width="1900" height="1750" xmlns="http://www.w3.org/2000/svg">
-        <defs><style>.bg-label { font-family: 'DM Sans', sans-serif; font-weight: 700; }</style></defs>
-        <rect x="0" y="0" width="1900" height="1750" fill="#666666" rx="6"/>
-        <rect x="100" y="0" width="135" height="300" fill="#bfdbfe" rx="6"/>
-        <text class="bg-label" x="110" y="800" text-anchor="middle" fill="#1e3a5f" font-size="28">SEMICUBIERTO</text>
-        <rect x="0" y="0" width="250" height="1400" fill="#bfdbfe" rx="4"/>
-        <text class="bg-label" x="210" y="800" text-anchor="middle" fill="#1e3a5f" font-size="40" transform="rotate(-90, 200, 800)">SEMICUBIERTO</text>
-        <rect x="250" y="170" width="1200" height="180" fill="#e0f2fe" rx="4"/>
-        <text class="bg-label" x="800" y="320" text-anchor="middle" fill="#1e3a5f" font-size="28">GALERIA ANCHA</text>
-        <text x="1400" y="320" text-anchor="middle" fill="#1e3a5f" font-size="60">⇔</text>
-        <text x="310" y="320" text-anchor="middle" fill="#1e3a5f" font-size="60">⇔</text>
-        <rect x="250" y="1130" width="730" height="660" fill="#c4b5fd" rx="4"/>
-        <text class="bg-label" x="650" y="1450" text-anchor="middle" fill="#3b0764" font-size="30">PRIMER NIVEL</text>
-        <text class="bg-label" x="650" y="1500" text-anchor="middle" fill="#3b0764" font-size="30">COMEDOR</text>
-        <text x="930" y="1430" text-anchor="middle" fill="#3b0764" font-size="60">⇔</text>
-        <text x="930" y="1680" text-anchor="middle" fill="#3b0764" font-size="60">⇔</text>
-        <text x="320" y="1500" text-anchor="middle" fill="#3b0764" font-size="60">⇔</text>
-        <rect x="980" y="1130" width="650" height="675" fill="#9478eb" rx="4"/>
-        <text class="bg-label" x="1300" y="1450" text-anchor="middle" fill="#3b0764" font-size="30">SEGUNDO NIVEL</text>
-        <text class="bg-label" x="1300" y="1500" text-anchor="middle" fill="#3b0764" font-size="30">COMEDOR</text>
-        <text x="900" y="1600" text-anchor="middle" fill="#3b0764" font-size="50">⇔</text>
-        <rect x="1450" y="0" width="460" height="350" fill="#a78bfa" rx="4"/>
-        <text class="bg-label" x="1600" y="250" text-anchor="middle" fill="#3b0764" font-size="28">PATIO</text>
-        <text class="bg-label" x="1600" y="290" text-anchor="middle" fill="#3b0764" font-size="28">DESCUBIERTO</text>
-        <rect x="0" y="0" width="250" height="170" fill="#cbd5e1" rx="4"/>
-        <text class="bg-label" x="120" y="60" text-anchor="middle" fill="#475569" font-size="18">ACCESO</text>
-        <text class="bg-label" x="120" y="80" text-anchor="middle" fill="#475569" font-size="18">PTA. BAJA</text>
-        <text class="bg-label" x="120" y="100" text-anchor="middle" fill="#475569" font-size="16">(escalera)</text>
-        <rect x="0" y="1400" width="250" height="350" fill="#cbd5e1" rx="4"/>
-        <text class="bg-label" x="120" y="1450" text-anchor="middle" fill="#475569" font-size="18">ACCESO</text>
-        <text class="bg-label" x="120" y="1480" text-anchor="middle" fill="#475569" font-size="18">PTA. BAJA</text>
-        <text class="bg-label" x="120" y="1510" text-anchor="middle" fill="#475569" font-size="16">(escalera)</text>
-        <text x="50" y="730" text-anchor="middle" fill="#475569" font-size="22">⇔</text>
-      </svg>
-      <div class="grid" id="grid-pa"></div>
+  <div class="tarjeta" id="tarjeta">
+    <div class="logo-envoltorio" id="logoEnvoltorio">
+      <img class="logo" id="logo" src="img/logo.jpg" alt="Logo" onerror="this.parentElement.style.display='none'">
     </div>
+    <div class="barra-superior" id="barraSuperior"></div>
+    <div id="contenido">
+      <p class="subtitulo">Cargando...</p>
+    </div>
+    <span class="version-tag" id="versionTag" style="display:none"></span>
   </div>
-</div>
-
-<div class="legend">
-  <div class="leg-item"><div class="leg-dot" style="background:var(--armado)"></div> Armado</div>
-  <div class="leg-item"><div class="leg-dot" style="background:var(--pendiente)"></div> Pendiente</div>
-  <div class="leg-item"><div class="leg-dot" style="background:var(--sin-mob);border:2px solid #cbd5e1"></div> Sin mobiliario</div>
-</div>
-
-<!-- ZOOM -->
-<div class="zoom-controls">
-  <button class="zoom-btn" onclick="cambiarZoom(1)">+</button>
-  <div class="zoom-level" id="zoomLabel">60%</div>
-  <button class="zoom-btn" onclick="cambiarZoom(-1)">−</button>
-</div>
-
-<!-- MODAL -->
-<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
-  <div class="modal" onclick="event.stopPropagation()">
-    <div class="modal-handle"></div>
-    <button class="modal-close" onclick="closeModal()">×</button>
-    <div class="modal-badge" id="modalBadge" data-m=""></div>
-    <h2 id="modalNum"></h2>
-    <div class="modal-nombre" id="modalNombre"></div>
-    <div class="modal-desc"   id="modalDesc"></div>
-
-    <button class="btn-toggle" id="btnToggle" onclick="toggleEstado()">
-      <div class="btn-spinner"></div>
-      <span class="btn-text"></span>
-    </button>
-    <div class="modal-toast" id="modalToast"></div>
-  </div>
-</div>
 
 <script>
-// Bloquear pinch-zoom
-document.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
-document.addEventListener('touchmove',  e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
-let lastTap = 0;
-document.addEventListener('touchend', e => {
-  const now = Date.now();
-  if (now - lastTap < 300) e.preventDefault();
-  lastTap = now;
-}, { passive: false });
+/* =========================================================================
+ * CONFIGURACIÓN — pegá acá la URL de tu deploy de Apps Script (termina en /exec)
+ * ========================================================================= */
+const API_URL = "https://script.google.com/macros/s/AKfycbxQchCtqbJ5gkovFnrD5MRLbNZx0A3aezmSI8Oqcu43IVoTjiYS-yt75M-FkTJX4vlV/exec";
 
-// ── CONFIG ──────────────────────────────────────────────────────────────────
-// 👇 Reemplazá esta URL con la de tu nuevo Apps Script de mobiliario
-const API_URL = "https://script.google.com/macros/s/AKfycbxIBdPABAukg7NnbEc6v1Ogt8Z4-9OsWhlYq3KH21WGJgt8RY6M0eVmZAiG5eOoKJ1t8A/exec?tipo=mobiliario";
+/* Número de versión de la página. Se muestra chiquito en la pantalla del
+ * Punto 1 (abajo a la derecha de la tarjeta). Cambialo acá con cada
+ * actualización que subas. */
+const APP_VERSION = "V2.0";
 
-// ── STATE ────────────────────────────────────────────────────────────────────
-let FULL_DATA      = {};
-let currentFloor   = 'pb';
-let currentFilter  = 'todos';
-let modalStandId   = null;
-let modalEstadoActual = '';
+/* Imágenes de sello por punto. Poné los archivos en site/img/ con estos
+ * nombres, o cambiá las rutas acá. Si un punto no tiene imagen, se muestra
+ * un ✓ verde en su casillero. */
+const IMAGENES_SELLO = {
+  1: "img/sello-1.jpg",
+  2: "img/sello-2.jpg",
+  3: "img/sello-3.jpg",
+  4: "img/sello-4.jpg",
+  5: "img/sello-5.jpg"
+};
 
-// ── LOAD ─────────────────────────────────────────────────────────────────────
-async function load() {
-  try {
-    const res  = await fetch(API_URL);
-    FULL_DATA  = await res.json();
-    buildGrid('grid-pb', FULL_DATA.pbData);
-    buildGrid('grid-pa', FULL_DATA.paData);
-    buildStats();
-    const total = Object.keys(FULL_DATA.pbData).length + Object.keys(FULL_DATA.paData).length;
-    document.getElementById('subtitle').textContent = `${total} stands · Planta Baja y Planta Alta`;
-    aplicarZoom();
-  } catch(e) {
-    document.getElementById('subtitle').textContent = 'Error al cargar datos';
-    console.error(e);
-  }
+/* Tiempo mínimo (ms) que se muestra el QR girando antes de pasar al
+ * formulario o al error, aunque la config cargue más rápido. */
+const LOADER_MINIMO_MS = 1000;
+
+const ICONO_UBICACION = `<svg xmlns="http://www.w3.org/2000/svg" width="39" height="39" viewBox="0 0 24 24"><path fill="#FF2D2D" d="M12 2C7.58 2 4 5.58 4 10c0 5.25 6.72 11.34 7.15 11.72a1.25 1.25 0 0 0 1.7 0C13.28 21.34 20 15.25 20 10c0-4.42-3.58-8-8-8z"></path><circle cx="12" cy="10" r="3.3" fill="#ffffff"></circle></svg>`;
+
+const ICONO_QR = `<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" style="flex-shrink:0;vertical-align:-4px;margin-right:6px;"><rect x="2" y="2" width="8" height="8" rx="1.3" fill="none" stroke="#5B3DF5" stroke-width="2"></rect><rect x="5" y="5" width="2" height="2" fill="#5B3DF5"></rect><rect x="14" y="2" width="8" height="8" rx="1.3" fill="none" stroke="#5B3DF5" stroke-width="2"></rect><rect x="17" y="5" width="2" height="2" fill="#5B3DF5"></rect><rect x="2" y="14" width="8" height="8" rx="1.3" fill="none" stroke="#5B3DF5" stroke-width="2"></rect><rect x="5" y="17" width="2" height="2" fill="#5B3DF5"></rect><rect x="14" y="14" width="3" height="3" fill="#5B3DF5"></rect><rect x="19" y="14" width="3" height="3" fill="#5B3DF5"></rect><rect x="14" y="19" width="3" height="3" fill="#5B3DF5"></rect><rect x="19" y="19" width="3" height="3" fill="#5B3DF5"></rect></svg>`;
+
+const contenido = document.getElementById("contenido");
+const tarjeta = document.getElementById("tarjeta");
+const params = new URLSearchParams(window.location.search);
+const punto = parseInt(params.get("punto"), 10);
+
+let CONFIG = null;
+
+init();
+
+/* Oculta el QR girando con un fundido suave. La tarjeta de atrás ya tiene
+ * el contenido final listo en ese momento (formulario o error). */
+function ocultarLoader() {
+  const loader = document.getElementById("loaderOverlay");
+  if (loader) loader.classList.add("oculto");
 }
 
-// ── BUILD GRID ───────────────────────────────────────────────────────────────
-function buildGrid(gridId, data) {
-  const el     = document.getElementById(gridId);
-  const rows   = Object.values(data).map(s => s.r);
-  const colsArr = Object.values(data).map(s => s.c);
-  const minR = Math.min(...rows), maxR = Math.max(...rows);
-  const minC = Math.min(...colsArr), maxC = Math.max(...colsArr);
-  const cols = maxC - minC + 1;
-  el.style.gridTemplateColumns = `repeat(${cols}, 68px)`;
-
-  const idx = {};
-  Object.entries(data).forEach(([num, s]) => { idx[`${s.r},${s.c}`] = { num, ...s }; });
-
-  let html = '';
-  for (let r = minR; r <= maxR; r++) {
-    for (let c = minC; c <= maxC; c++) {
-      const s = idx[`${r},${c}`];
-      if (s) {
-        const mob   = s.mob || ''; // estado mobiliario: ARMADO / PENDIENTE / ''
-        const nomen = s.nomen || '';
-        const nomenTrunc = nomen.length > 20 ? nomen.slice(0,18) + '…' : nomen;
-        html += `<div class="stand"
-          data-num="${s.num}"
-          data-m="${mob}"
-          data-n="${(s.n||'').replace(/"/g,'&quot;')}"
-          data-nomen="${nomen.replace(/"/g,'&quot;')}"
-          data-desc="${(s.desc||'').replace(/"/g,'&quot;')}"
-          onclick="openModal('${s.num}')">
-          <span class="snum">${s.num}</span>
-          ${nomenTrunc ? `<span class="snomen">${nomenTrunc}</span>` : ''}
-        </div>`;
-      } else {
-        html += `<div class="empty"></div>`;
-      }
-    }
-  }
-  el.innerHTML = html;
+/* Ejecuta `mostrarContenido` respetando el tiempo mínimo del loader: si la
+ * config tardó menos de LOADER_MINIMO_MS, espera lo que falte antes de
+ * ocultar el QR y revelar el resultado (formulario o error). */
+function finalizarCarga(inicioCarga, mostrarContenido) {
+  const transcurrido = Date.now() - inicioCarga;
+  const faltante = Math.max(0, LOADER_MINIMO_MS - transcurrido);
+  setTimeout(() => {
+    mostrarContenido();
+    ocultarLoader();
+  }, faltante);
 }
 
-// ── STATS ────────────────────────────────────────────────────────────────────
-function buildStats() {
-  const all = [
-    ...Object.values(FULL_DATA.pbData || {}),
-    ...Object.values(FULL_DATA.paData || {})
-  ];
-  const c = (v) => all.filter(s => s.mob === v).length;
-  document.getElementById('statsBar').innerHTML = `
-    <div class="stat-pill"><div class="dot" style="background:#64748b"></div>Total <strong>${all.length}</strong></div>
-    <div class="stat-pill"><div class="dot" style="background:var(--armado)"></div>Armado <strong>${c('ARMADO')}</strong></div>
-    <div class="stat-pill"><div class="dot" style="background:var(--pendiente)"></div>Pendiente <strong>${c('PENDIENTE')}</strong></div>
-    <div class="stat-pill"><div class="dot" style="background:#e2e8f0;border:1px solid #94a3b8"></div>Sin mob. <strong>${all.filter(s => !s.mob).length}</strong></div>
-  `;
-}
+async function init() {
+  const inicioCarga = Date.now();
 
-// ── SWITCH FLOOR ─────────────────────────────────────────────────────────────
-function switchFloor(f, btn) {
-  currentFloor = f;
-  document.querySelectorAll('.floor').forEach(el => el.classList.remove('active'));
-  document.getElementById(`floor-${f}`).classList.add('active');
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  applyFilters();
-  setTimeout(() => { aplicarZoom(); }, 50);
-}
-
-// ── FILTROS ───────────────────────────────────────────────────────────────────
-function setFilter(f, btn) {
-  currentFilter = f;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  applyFilters();
-}
-
-function applyFilters() {
-  const q      = document.getElementById('searchInput').value.toLowerCase().trim();
-  const gridId = currentFloor === 'pb' ? 'grid-pb' : 'grid-pa';
-  document.querySelectorAll(`#${gridId} .stand`).forEach(el => {
-    const mob    = el.dataset.m;
-    const num    = el.dataset.num;
-    const nombre = (el.dataset.n || '').toLowerCase();
-    const matchF = currentFilter === 'todos' || mob === currentFilter;
-    const matchS = !q || num.includes(q) || nombre.includes(q);
-    if (matchF && matchS) {
-      el.classList.remove('dimmed');
-      if (q) el.classList.add('highlighted'); else el.classList.remove('highlighted');
-    } else {
-      el.classList.add('dimmed');
-      el.classList.remove('highlighted');
-    }
-  });
-}
-
-// ── MODAL ────────────────────────────────────────────────────────────────────
-function openModal(id) {
-  modalStandId = id;
-  const data = (FULL_DATA.pbData || {})[id] || (FULL_DATA.paData || {})[id] || {};
-  const mob  = data.mob || '';
-  modalEstadoActual = mob;
-
-  const icons = { ARMADO: '✅', PENDIENTE: '⏳', '': '—' };
-  const badge = document.getElementById('modalBadge');
-  badge.setAttribute('data-m', mob);
-  badge.textContent = `${icons[mob] || ''} ${mob || 'Sin mobiliario'}`;
-
-  document.getElementById('modalNum').textContent    = `Stand ${id}`;
-  document.getElementById('modalNombre').textContent = data.n || '(sin feriante)';
-  document.getElementById('modalDesc').textContent   = data.desc || '';
-
-  // Botón de toggle
-  const btn = document.getElementById('btnToggle');
-  document.getElementById('modalToast').className = 'modal-toast';
-  if (mob === 'PENDIENTE') {
-    btn.className    = 'btn-toggle to-armado';
-    btn.querySelector('.btn-text').textContent = '✅ Marcar como ARMADO';
-    btn.style.display = 'flex';
-  } else if (mob === 'ARMADO') {
-    btn.className    = 'btn-toggle to-pendiente';
-    btn.querySelector('.btn-text').textContent = '⏳ Marcar como PENDIENTE';
-    btn.style.display = 'flex';
-  } else {
-    btn.style.display = 'none';
-  }
-
-  document.getElementById('modalOverlay').classList.add('open');
-}
-
-function closeModal(e) {
-  if (!e || e.target === document.getElementById('modalOverlay') || e.currentTarget.tagName === 'BUTTON') {
-    document.getElementById('modalOverlay').classList.remove('open');
-  }
-}
-
-// ── TOGGLE ESTADO ────────────────────────────────────────────────────────────
-async function toggleEstado() {
-  const btn       = document.getElementById('btnToggle');
-  const toast     = document.getElementById('modalToast');
-  const nuevoEstado = modalEstadoActual === 'PENDIENTE' ? 'ARMADO' : 'PENDIENTE';
-
-  btn.classList.add('loading');
-  btn.disabled = true;
-  toast.className = 'modal-toast';
-
-  try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ standId: modalStandId, nuevoEstado })
+  if (!punto || punto < 1) {
+    finalizarCarga(inicioCarga, () => {
+      contenido.innerHTML = `<p>Este código QR no es válido. Avisá a un organizador.</p>`;
     });
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_URL}?action=config`);
     const data = await res.json();
-    if (data.ok) {
-      // Actualizar estado local
-      modalEstadoActual = nuevoEstado;
-      const floorData = (FULL_DATA.pbData || {})[modalStandId]
-        ? FULL_DATA.pbData
-        : FULL_DATA.paData;
-      if (floorData[modalStandId]) floorData[modalStandId].mob = nuevoEstado;
+    if (!data.ok) throw new Error(data.error || "No se pudo cargar la configuración.");
+    CONFIG = data;
 
-      // Actualizar celda en el grid
-      const cell = document.querySelector(`.stand[data-num="${modalStandId}"]`);
-      if (cell) {
-        cell.setAttribute('data-m', nuevoEstado);
-        const nomen = cell.querySelector('.snomen');
-        // refrescar color (ya lo maneja CSS via data-m)
-      }
-
-      buildStats();
-
-      // Actualizar badge y botón
-      const badge = document.getElementById('modalBadge');
-      const icons = { ARMADO: '✅', PENDIENTE: '⏳' };
-      badge.setAttribute('data-m', nuevoEstado);
-      badge.textContent = `${icons[nuevoEstado]} ${nuevoEstado}`;
-
-      if (nuevoEstado === 'ARMADO') {
-        btn.className = 'btn-toggle to-pendiente';
-        btn.querySelector('.btn-text').textContent = '⏳ Marcar como PENDIENTE';
-      } else {
-        btn.className = 'btn-toggle to-armado';
-        btn.querySelector('.btn-text').textContent = '✅ Marcar como ARMADO';
-      }
-
-      toast.textContent = '✔ Estado actualizado en la planilla';
-      toast.className   = 'modal-toast ok';
-    } else {
-      throw new Error(data.error || 'Error desconocido');
+    if (punto > CONFIG.totalPuntos) {
+      finalizarCarga(inicioCarga, () => {
+        contenido.innerHTML = `<p>Este código QR no es válido. Avisá a un organizador.</p>`;
+      });
+      return;
     }
-  } catch(err) {
-    toast.textContent = '✖ Error al guardar: ' + err.message;
-    toast.className   = 'modal-toast err';
-  } finally {
-    btn.classList.remove('loading');
-    btn.disabled = false;
+
+    finalizarCarga(inicioCarga, renderFormulario);
+  } catch (err) {
+    finalizarCarga(inicioCarga, () => {
+      contenido.innerHTML = `<p class="error-carga">No se pudo conectar con el servidor.\n\n${escapeHtml(err.message)}</p>
+        <button type="button" class="boton-secundario" onclick="location.reload()">Reintentar</button>`;
+    });
   }
 }
 
-// ── ZOOM ─────────────────────────────────────────────────────────────────────
-const ZOOM_STEPS = [0.4, 0.5, 0.6, 0.75, 0.9, 1.1, 1.3];
-let zoomIdx = 2;
-
-function aplicarZoom() {
-  const scale = ZOOM_STEPS[zoomIdx];
-  document.querySelectorAll('.map-inner').forEach(inner => {
-    inner.style.transform = `scale(${scale})`;
-  });
-  document.getElementById('zoomLabel').textContent = Math.round(scale * 100) + '%';
-  fixMapSize();
-  centerMap();
-}
-function cambiarZoom(dir) {
-  zoomIdx = Math.max(0, Math.min(ZOOM_STEPS.length - 1, zoomIdx + dir));
-  aplicarZoom();
-}
-function fixMapSize() {
-  const scale = ZOOM_STEPS[zoomIdx];
-  document.querySelectorAll('.map-inner').forEach(inner => {
-    const bg = inner.querySelector('.map-bg');
-    const w  = Math.max(inner.scrollWidth,  bg ? parseInt(bg.getAttribute('width'))  : 0);
-    const h  = Math.max(inner.scrollHeight, bg ? parseInt(bg.getAttribute('height')) : 0);
-    inner.style.width  = (w * scale) + 'px';
-    inner.style.height = (h * scale) + 'px';
-  });
-}
-function centerMap() {
-  const scale = ZOOM_STEPS[zoomIdx];
-  document.querySelectorAll('.map-scroll').forEach(container => {
-    const inner = container.querySelector('.map-inner');
-    if (!inner) return;
-    const cw = inner.scrollWidth * scale;
-    inner.style.marginLeft = cw < container.clientWidth
-      ? (container.clientWidth - cw) / 2 + 'px' : '0px';
-  });
+function nombrePunto(p) {
+  return (CONFIG.nombresPuntos && CONFIG.nombresPuntos[p]) || ("Punto " + p);
 }
 
-// ── INIT ─────────────────────────────────────────────────────────────────────
-load();
+function mensajeUbicacion(p) {
+  return (CONFIG.mensajesUbicacion && CONFIG.mensajesUbicacion[p]) || "";
+}
+
+function renderFormulario() {
+  const esPrimerPunto = punto === 1;
+  contenido.innerHTML = `
+    <h2>${nombrePunto(punto)}</h2>
+    <p class="subtitulo">${esPrimerPunto ? "Ingresá tus datos para empezar tu pasaporte." : "Ingresá tu número de teléfono para sellar tu pasaporte."}</p>
+    <form id="formSello">
+      <label class="etiqueta-campo" for="campoTelefono">Número de teléfono</label>
+      <input id="campoTelefono" type="tel" name="telefono" placeholder="Ej: 1122334455" required
+             inputmode="numeric" pattern="[0-9]*" maxlength="12" class="input-telefono"
+             oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)">
+      ${esPrimerPunto ? `
+      <label class="etiqueta-campo" for="campoNombre">Nombre y apellido</label>
+      <input id="campoNombre" type="text" name="nombre" placeholder="Ej: Juan Pérez" required
+             maxlength="30" class="input-telefono"
+             oninput="filtrarNombre(this)">` : ""}
+      <button type="submit" id="btnSellar" class="boton-principal">Sellar</button>
+    </form>
+  `;
+  document.getElementById("formSello").addEventListener("submit", onSubmitFormulario);
+
+  const versionTag = document.getElementById("versionTag");
+  if (versionTag) {
+    versionTag.textContent = APP_VERSION;
+    versionTag.style.display = "block";
+  }
+}
+
+function filtrarNombre(el) {
+  const inicioCursor = el.selectionStart;
+  const valorOriginal = el.value;
+  const valorLimpio = valorOriginal.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ\s]/g, "").slice(0, 30);
+  if (valorLimpio === valorOriginal) return;
+  const diferencia = valorOriginal.length - valorLimpio.length;
+  el.value = valorLimpio;
+  const nuevaPos = Math.max(0, (inicioCursor || 0) - diferencia);
+  el.setSelectionRange(nuevaPos, nuevaPos);
+}
+
+async function onSubmitFormulario(ev) {
+  ev.preventDefault();
+  const telefono = document.getElementById("campoTelefono").value.trim();
+  const nombreEl = document.getElementById("campoNombre");
+  const nombre = nombreEl ? nombreEl.value.trim() : "";
+
+  const btn = document.getElementById("btnSellar");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Procesando...`;
+
+  try {
+    const qs = new URLSearchParams({ action: "sellar", punto: String(punto), telefono });
+    if (nombre) qs.set("nombre", nombre);
+
+    const res = await fetch(`${API_URL}?${qs.toString()}`);
+    const data = await res.json();
+
+    if (data.error) throw new Error(data.error);
+
+    renderResultado(data);
+  } catch (err) {
+    contenido.innerHTML = `<p class="error-carga">No se pudo procesar el sello.\n\n${escapeHtml(err.message)}</p>
+      <button type="button" class="boton-secundario" onclick="location.reload()">Volver a intentar</button>`;
+  }
+}
+
+function primerNombre(nombreCompleto) {
+  if (!nombreCompleto) return "";
+  return String(nombreCompleto).trim().split(/\s+/)[0];
+}
+
+function elegirAlAzar(opciones) {
+  return opciones[Math.floor(Math.random() * opciones.length)];
+}
+
+function renderPasaporte(sellos, puntoNuevo) {
+  let html = `<div class="pasaporte" style="grid-template-columns:repeat(${CONFIG.totalPuntos},1fr);">`;
+  sellos.forEach((lleno, i) => {
+    const p = i + 1;
+    if (lleno) {
+      const esNuevo = p === puntoNuevo;
+      const src = IMAGENES_SELLO[p];
+      const contenidoCasillero = src
+        ? `<img src="${src}" alt="Sello ${p}" onerror="this.parentElement.innerHTML='<span class=&quot;check&quot;>✓</span>'">`
+        : `<span class="check">✓</span>`;
+      html += `<div class="casillero lleno${esNuevo ? " nuevo" : ""}">${contenidoCasillero}</div>`;
+    } else {
+      html += `<div class="casillero vacio"><span>${p}</span></div>`;
+    }
+  });
+  return html + `</div>`;
+}
+
+// Vibración corta del celular para acompañar cada sonido (si el navegador
+// lo permite; en iOS Safari no hay soporte y simplemente no hace nada).
+function vibrar(patron) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(patron);
+  } catch (e) { /* no pasa nada si no hay soporte */ }
+}
+
+function reproducirSonidoAcierto() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ahora = ctx.currentTime;
+    function nota(frecuencia, inicio, duracion, volumen) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(frecuencia, ahora + inicio);
+      gain.gain.setValueAtTime(0, ahora + inicio);
+      gain.gain.linearRampToValueAtTime(volumen, ahora + inicio + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ahora + inicio + duracion);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(ahora + inicio);
+      osc.stop(ahora + inicio + duracion + 0.05);
+    }
+    nota(523.25, 0.00, 0.12, 0.18);
+    nota(659.25, 0.09, 0.12, 0.18);
+    nota(783.99, 0.18, 0.20, 0.20);
+  } catch (e) { /* si el navegador bloquea el audio automático, no pasa nada */ }
+  vibrar([25]);
+}
+
+// Sonido de error tipo "botón equivocado": dos tonos cortos y graves que
+// bajan de altura, como un buzzer de interfaz.
+function reproducirSonidoError() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ahora = ctx.currentTime;
+    function tono(frecuencia, inicio, duracion, volumen) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(frecuencia, ahora + inicio);
+      gain.gain.setValueAtTime(0, ahora + inicio);
+      gain.gain.linearRampToValueAtTime(volumen, ahora + inicio + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, ahora + inicio + duracion);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(ahora + inicio);
+      osc.stop(ahora + inicio + duracion + 0.03);
+    }
+    tono(330, 0.00, 0.13, 0.13);
+    tono(208, 0.12, 0.22, 0.15);
+  } catch (e) { /* si el navegador bloquea el audio automático, no pasa nada */ }
+  vibrar([60, 40, 60]);
+}
+
+// ── FUEGOS ARTIFICIALES (tomado del mapa de stands SUCOVI) ──────────────────
+// 5 explosiones con estela, repartidas por la pantalla, dibujadas sobre un
+// <canvas> a pantalla completa. Se apaga sola a los ~2.6s.
+const FIREWORKS_COLORS = ["#1B3B6F", "#2E7D32", "#E8702A", "#F4C542", "#D62839", "#5e5ce6"];
+let _fireworksRaf = null;
+let _fireworksTimeouts = [];
+
+function fireworksEffect() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const canvas = document.getElementById("fireworksCanvas");
+  if (!canvas) return;
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const c = canvas.getContext("2d");
+  c.clearRect(0, 0, canvas.width, canvas.height);
+
+  const spots = [[.2, .3], [.8, .25], [.5, .18], [.35, .55], [.65, .5]];
+  let particles = [];
+  spots.forEach((s, i) => {
+    _fireworksTimeouts.push(setTimeout(() => {
+      const x = canvas.width * s[0], y = canvas.height * s[1];
+      for (let k = 0; k < 38; k++) {
+        const a = Math.random() * Math.PI * 2, sp = 2.5 + Math.random() * 5.5;
+        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color: FIREWORKS_COLORS[Math.floor(Math.random() * FIREWORKS_COLORS.length)] });
+      }
+    }, i * 280));
+  });
+
+  const t0 = performance.now();
+  function frame(t) {
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.vy += 0.045; p.x += p.vx; p.y += p.vy; p.life -= 0.012;
+      c.globalAlpha = Math.max(p.life, 0);
+      c.fillStyle = p.color;
+      c.beginPath(); c.arc(p.x, p.y, 2.8, 0, Math.PI * 2); c.fill();
+    });
+    c.globalAlpha = 1;
+    particles = particles.filter(p => p.life > 0);
+    if (t - t0 < 2600) {
+      _fireworksRaf = requestAnimationFrame(frame);
+    } else {
+      c.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+  _fireworksRaf = requestAnimationFrame(frame);
+}
+
+function stopFireworksEffect() {
+  if (_fireworksRaf) cancelAnimationFrame(_fireworksRaf);
+  _fireworksRaf = null;
+  _fireworksTimeouts.forEach(clearTimeout);
+  _fireworksTimeouts = [];
+  const canvas = document.getElementById("fireworksCanvas");
+  if (canvas) canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+}
+
+// ── SONIDO DE FUEGOS ARTIFICIALES (mismo helper que el mapa de stands) ──────
+let _successAudioCtx = null;
+function _getSuccessAudioCtx() {
+  if (!_successAudioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    _successAudioCtx = new AC();
+  }
+  if (_successAudioCtx.state === "suspended") _successAudioCtx.resume();
+  return _successAudioCtx;
+}
+function _successTone(ctx, freq, start, dur, { type = "sine", gain = 0.2 } = {}) {
+  const osc = ctx.createOscillator();
+  const g   = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, start);
+  g.gain.setValueAtTime(0, start);
+  g.gain.linearRampToValueAtTime(gain, start + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(start);
+  osc.stop(start + dur + 0.02);
+}
+function playFireworksSound() {
+  const ctx = _getSuccessAudioCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const freqs = [1800, 2400, 3000, 2100, 2700];
+  freqs.forEach((f, i) => _successTone(ctx, f, t + i * 0.28, 0.35, { type: "square", gain: 0.06 }));
+}
+
+function ocultarEncabezado() {
+  document.getElementById("logoEnvoltorio").style.display = "none";
+  document.getElementById("barraSuperior").style.display = "none";
+}
+
+function renderResultado(r) {
+  const versionTagEl = document.getElementById("versionTag");
+  if (versionTagEl) versionTagEl.style.display = "block";
+  const nombreActual = nombrePunto(punto);
+  const nombreCorto = primerNombre(r.nombre);
+  const saludo = nombreCorto ? (nombreCorto + ", ") : "";
+  let html = "";
+
+  if (!r.ok) {
+    html += renderPasaporte(r.sellos, null);
+    const nombrePendiente = nombrePunto(r.puntoPendiente);
+    const ubic = mensajeUbicacion(r.puntoPendiente);
+    const lineaUbicacion = ubic ? `<p class="ubicacion">${ICONO_UBICACION}${ubic}</p>` : "";
+
+    if (r.motivo === "debe_empezar_por_1") {
+      html += `<p class="aviso">🚀 ¡Epa! Todavía no arrancaste tu pasaporte. Empezá por el <b>${nombrePunto(1)}</b> para sumar tu primer sello</p>${lineaUbicacion}`;
+    } else if (r.motivo === "ya_tenia_este_punto") {
+      html += `<p class="aviso" style="font-size:17px;">${saludo}¡Ese ya lo tenés guardado! 😄<br>Seguí para el <b>${nombrePendiente}</b></p>${lineaUbicacion}`;
+    } else if (r.motivo === "orden_incorrecto") {
+      html += `<p class="aviso">${saludo}¡Epa, en orden! Primero el <b>${nombrePendiente}</b> y después seguimos</p>${lineaUbicacion}`;
+    }
+    html += `<p class="pista-cerrar">📱 Podés cerrar esta pestaña y escanear el próximo QR cuando quieras</p>`;
+    contenido.innerHTML = html;
+    reproducirSonidoError();
+    return;
+  }
+
+  const mensajeFinal = (CONFIG.mensajeFinal && CONFIG.mensajeFinal.trim())
+    ? CONFIG.mensajeFinal.trim()
+    : "Ya estás anotado/a en el sorteo.";
+
+  if (r.yaEstabaCompletoAntes) {
+    html += renderPasaporte(r.sellos, null);
+    html += `<p class="exito">🎉 ${saludo}ya habías completado todo el recorrido. ${mensajeFinal}</p>`;
+    html += `<p class="pista-cerrar">📱 Ya podés cerrar esta pestaña</p>`;
+    contenido.innerHTML = html;
+    return;
+  }
+
+  html += renderPasaporte(r.sellos, r.puntoRecienGuardado);
+  html += `<p class="exito exito-principal">😃 ${saludo}¡sello de <b>${nombreActual}</b> registrado!</p>`;
+
+  if (r.completo) {
+    html += r.anotadoAhora
+      ? `<p class="exito exito-principal">🎉 ¡Completaste el recorrido!</p><p class="exito">${mensajeFinal}</p>`
+      : `<p class="exito exito-principal">🎉 ${mensajeFinal}</p>`;
+    html += `<p class="pista-cerrar">📱 Ya podés cerrar esta pestaña</p>`;
+  } else {
+    const proximoPendiente = r.puntoRecienGuardado ? r.puntoRecienGuardado + 1 : null;
+    if (proximoPendiente && proximoPendiente <= CONFIG.totalPuntos) {
+      const ubic = mensajeUbicacion(proximoPendiente);
+      if (ubic) {
+        const nombreProximo = nombrePunto(proximoPendiente);
+        html += `<p class="proxima-parada">Tu próxima parada es el <b style="font-size:19px;">${nombreProximo}</b>. ¡Vamos por ese QR! ${ICONO_QR}</p>`;
+        html += `<p class="ubicacion">${ICONO_UBICACION}${ubic}</p>`;
+      }
+    }
+    html += `<p class="pista-cerrar">📱 Podés cerrar esta pestaña y escanear el próximo QR cuando quieras</p>`;
+  }
+
+  contenido.innerHTML = html;
+  ocultarEncabezado();
+
+  if (r.completo) {
+    fireworksEffect();
+    playFireworksSound();
+    vibrar([100, 150, 60, 150, 100, 150, 60, 150, 100]);
+  } else {
+    reproducirSonidoAcierto();
+  }
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
 </script>
 </body>
 </html>

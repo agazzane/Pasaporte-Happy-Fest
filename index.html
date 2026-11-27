@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>🎟️ Pasaporte Feria del Colegio</title>
+<title>🎄 Pasaporte Happy Fest Navideña</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Quicksand:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --color-primario: #5B3DF5;
-    --color-secundario: #16B978;
-    --color-acento: #FF6B35;
-    --color-amarillo: #FFD447;
-    --color-rosa: #FF5C8A;
-    --color-fondo: #F4F1FF;
+    --color-primario: #C8202F;
+    --color-secundario: #1E8A4F;
+    --color-acento: #E9A21B;
+    --color-amarillo: #FFD76A;
+    --color-rosa: #7A0F1B;
+    --color-fondo: #F6EFE6;
     --color-texto: #24243A;
-    --papel: #FFFDF7;
+    --papel: #FFFBF3;
   }
 
   * { box-sizing: border-box; }
@@ -489,6 +489,105 @@
     font-size: 16px;
     margin: 0;
   }
+
+  /* ===== HAPPY FEST NAVIDEÑA ===== */
+  body {
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,255,255,.16) 0 2px, transparent 3px) 0 0 / 90px 90px,
+      radial-gradient(circle at 70% 60%, rgba(255,255,255,.11) 0 2px, transparent 3px) 0 0 / 130px 130px,
+      linear-gradient(160deg, #0F5132 0%, #146B3F 48%, #8E1B26 100%);
+    background-attachment: fixed;
+  }
+  .nieve { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .copo {
+    position: absolute; top: -30px; color: #fff; opacity: .85;
+    text-shadow: 0 0 5px rgba(255,255,255,.6);
+    animation: caer linear infinite;
+  }
+  @keyframes caer { to { transform: translate(var(--dx, 0), 110vh) rotate(360deg); } }
+
+  .tarjeta {
+    z-index: 1;
+    border-color: #7A1620;
+    padding-top: 48px;
+    box-shadow: 0 0 0 6px rgba(255,255,255,.88), 0 18px 45px rgba(0,0,0,.38);
+  }
+  .tarjeta::before { z-index: 2; }
+  .tarjeta::after {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 24px;
+    background:
+      radial-gradient(circle at 12px 12px, #FF3B3B 0 5px, transparent 6px),
+      radial-gradient(circle at 36px 12px, #FFD447 0 5px, transparent 6px),
+      radial-gradient(circle at 60px 12px, #35D07F 0 5px, transparent 6px),
+      radial-gradient(circle at 84px 12px, #4DA3FF 0 5px, transparent 6px);
+    background-size: 96px 24px; background-repeat: repeat-x;
+    filter: drop-shadow(0 0 4px rgba(255,255,255,.7));
+    animation: luces 1.4s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes luces { from { opacity: .5; } to { opacity: 1; } }
+
+  .barra-superior {
+    height: 9px; width: 130px; border: 1px solid #E8D3D3;
+    background: repeating-linear-gradient(135deg, #C8202F 0 10px, #fff 10px 20px);
+    margin-bottom: 14px;
+  }
+  .banner-fest {
+    font-family: 'Mountains of Christmas', 'Baloo 2', cursive;
+    font-weight: 700; font-size: 25px; line-height: 1.1;
+    color: #B3202A; margin: 0 0 6px;
+  }
+  .banner-fest span { color: #1E8A4F; }
+
+  h2 { font-family: 'Mountains of Christmas', 'Baloo 2', cursive; color: #8E1B26; font-size: 33px; }
+  .subtitulo { color: #6B5B5B; }
+  .etiqueta-campo { color: #5E4A4A; }
+  .proxima-parada, .animo { color: #8E1B26; }
+
+  .input-telefono { border-color: #E3D3D3; }
+  .input-telefono:focus { border-color: #1E8A4F; box-shadow: 0 0 0 4px rgba(30,138,79,.18); }
+
+  .boton-principal {
+    background: linear-gradient(135deg, #C8202F, #E0414B);
+    box-shadow: 0 6px 0 #8E1B26, 0 10px 20px rgba(200,32,47,.28);
+  }
+  .boton-principal:hover { box-shadow: 0 8px 0 #8E1B26, 0 13px 23px rgba(200,32,47,.3); }
+  .boton-principal:active { box-shadow: 0 3px 0 #8E1B26, 0 5px 12px rgba(200,32,47,.25); }
+  .boton-secundario { border-color: #E3C9C9; color: #C8202F; box-shadow: 0 3px 0 #F0DEDE; }
+
+  .ubicacion { background: #FFF4F0; border-color: #F1D3CB; color: #6B4B4B; }
+
+  .pasaporte {
+    background:
+      radial-gradient(circle at 20% 25%, rgba(200,32,47,.06) 0 2px, transparent 3px),
+      radial-gradient(circle at 80% 70%, rgba(30,138,79,.07) 0 2px, transparent 3px),
+      #FFFAEF;
+    border: 2px dashed #B3202A;
+  }
+  .pasaporte::before {
+    content: "✦ PASAPORTE HAPPY FEST ✦";
+    font-family: 'Mountains of Christmas', 'Baloo 2', cursive;
+    font-size: 18px; color: #8E1B26; letter-spacing: .4px; top: 8px;
+  }
+  .pasaporte::after { content: "🎁"; font-size: 15px; top: 9px; letter-spacing: 0; }
+  .casillero.vacio { border-color: #D8B8B8; color: #C9A3A3; }
+  .casillero.lleno { background: #fff; }
+
+  .version-tag { color: #CDB9B9; }
+
+  .loader-overlay { background: radial-gradient(circle at 50% 30%, #1E8A4F, #0F5132 72%); }
+  .loader-circulo { box-shadow: 0 0 0 6px rgba(255,255,255,.35), 0 10px 30px rgba(0,0,0,.3); }
+  .loader-texto { font-family: 'Mountains of Christmas', 'Baloo 2', sans-serif; font-size: 24px; }
+
+  @media (max-width: 380px) {
+    .tarjeta { padding: 44px 16px 26px; }
+    h2 { font-size: 29px; }
+    .banner-fest { font-size: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tarjeta::after { animation: none; }
+    .nieve { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -506,7 +605,7 @@
         <rect x="19" y="19" width="3" height="3"></rect>
       </svg>
     </div>
-    <p class="loader-texto">Cargando tu pasaporte...</p>
+    <p class="loader-texto">Cargando tu pasaporte navideño...</p>
   </div>
 
   <div class="tarjeta" id="tarjeta">
@@ -514,6 +613,7 @@
       <img class="logo" id="logo" src="img/logo.jpg" alt="Logo" onerror="this.parentElement.style.display='none'">
     </div>
     <div class="barra-superior" id="barraSuperior"></div>
+    <p class="banner-fest" id="bannerFest">🎄 Happy Fest <span>Navideña</span> 🎄</p>
     <div id="contenido">
       <p class="subtitulo">Cargando...</p>
     </div>
@@ -529,7 +629,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxQchCtqbJ5gkovFnrD5MRL
 /* Número de versión de la página. Se muestra chiquito en la pantalla del
  * Punto 1 (abajo a la derecha de la tarjeta). Cambialo acá con cada
  * actualización que subas. */
-const APP_VERSION = "V2.0";
+const APP_VERSION = "V2.1";
 
 /* Imágenes de sello por punto. Poné los archivos en site/img/ con estos
  * nombres, o cambiá las rutas acá. Si un punto no tiene imagen, se muestra
@@ -548,7 +648,7 @@ const LOADER_MINIMO_MS = 1000;
 
 const ICONO_UBICACION = `<svg xmlns="http://www.w3.org/2000/svg" width="39" height="39" viewBox="0 0 24 24"><path fill="#FF2D2D" d="M12 2C7.58 2 4 5.58 4 10c0 5.25 6.72 11.34 7.15 11.72a1.25 1.25 0 0 0 1.7 0C13.28 21.34 20 15.25 20 10c0-4.42-3.58-8-8-8z"></path><circle cx="12" cy="10" r="3.3" fill="#ffffff"></circle></svg>`;
 
-const ICONO_QR = `<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" style="flex-shrink:0;vertical-align:-4px;margin-right:6px;"><rect x="2" y="2" width="8" height="8" rx="1.3" fill="none" stroke="#5B3DF5" stroke-width="2"></rect><rect x="5" y="5" width="2" height="2" fill="#5B3DF5"></rect><rect x="14" y="2" width="8" height="8" rx="1.3" fill="none" stroke="#5B3DF5" stroke-width="2"></rect><rect x="17" y="5" width="2" height="2" fill="#5B3DF5"></rect><rect x="2" y="14" width="8" height="8" rx="1.3" fill="none" stroke="#5B3DF5" stroke-width="2"></rect><rect x="5" y="17" width="2" height="2" fill="#5B3DF5"></rect><rect x="14" y="14" width="3" height="3" fill="#5B3DF5"></rect><rect x="19" y="14" width="3" height="3" fill="#5B3DF5"></rect><rect x="14" y="19" width="3" height="3" fill="#5B3DF5"></rect><rect x="19" y="19" width="3" height="3" fill="#5B3DF5"></rect></svg>`;
+const ICONO_QR = `<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" style="flex-shrink:0;vertical-align:-4px;margin-right:6px;"><rect x="2" y="2" width="8" height="8" rx="1.3" fill="none" stroke="#C8202F" stroke-width="2"></rect><rect x="5" y="5" width="2" height="2" fill="#C8202F"></rect><rect x="14" y="2" width="8" height="8" rx="1.3" fill="none" stroke="#C8202F" stroke-width="2"></rect><rect x="17" y="5" width="2" height="2" fill="#C8202F"></rect><rect x="2" y="14" width="8" height="8" rx="1.3" fill="none" stroke="#C8202F" stroke-width="2"></rect><rect x="5" y="17" width="2" height="2" fill="#C8202F"></rect><rect x="14" y="14" width="3" height="3" fill="#C8202F"></rect><rect x="19" y="14" width="3" height="3" fill="#C8202F"></rect><rect x="14" y="19" width="3" height="3" fill="#C8202F"></rect><rect x="19" y="19" width="3" height="3" fill="#C8202F"></rect></svg>`;
 
 const contenido = document.getElementById("contenido");
 const tarjeta = document.getElementById("tarjeta");
@@ -557,6 +657,7 @@ const punto = parseInt(params.get("punto"), 10);
 
 let CONFIG = null;
 
+crearNieve();
 init();
 
 /* Oculta el QR girando con un fundido suave. La tarjeta de atrás ya tiene
@@ -622,7 +723,7 @@ function renderFormulario() {
   const esPrimerPunto = punto === 1;
   contenido.innerHTML = `
     <h2>${nombrePunto(punto)}</h2>
-    <p class="subtitulo">${esPrimerPunto ? "Ingresá tus datos para empezar tu pasaporte." : "Ingresá tu número de teléfono para sellar tu pasaporte."}</p>
+    <p class="subtitulo">${esPrimerPunto ? "Ingresá tus datos para empezar tu pasaporte navideño. 🎄" : "Ingresá tu número de teléfono para sellar tu pasaporte."}</p>
     <form id="formSello">
       <label class="etiqueta-campo" for="campoTelefono">Número de teléfono</label>
       <input id="campoTelefono" type="tel" name="telefono" placeholder="Ej: 1122334455" required
@@ -767,7 +868,7 @@ function reproducirSonidoError() {
 // ── FUEGOS ARTIFICIALES (tomado del mapa de stands SUCOVI) ──────────────────
 // 5 explosiones con estela, repartidas por la pantalla, dibujadas sobre un
 // <canvas> a pantalla completa. Se apaga sola a los ~2.6s.
-const FIREWORKS_COLORS = ["#1B3B6F", "#2E7D32", "#E8702A", "#F4C542", "#D62839", "#5e5ce6"];
+const FIREWORKS_COLORS = ["#D62839", "#2E7D32", "#F4C542", "#FFFFFF", "#E8702A", "#35D07F"];
 let _fireworksRaf = null;
 let _fireworksTimeouts = [];
 
@@ -855,6 +956,8 @@ function playFireworksSound() {
 function ocultarEncabezado() {
   document.getElementById("logoEnvoltorio").style.display = "none";
   document.getElementById("barraSuperior").style.display = "none";
+  const banner = document.getElementById("bannerFest");
+  if (banner) banner.style.display = "none";
 }
 
 function renderResultado(r) {
@@ -897,11 +1000,11 @@ function renderResultado(r) {
   }
 
   html += renderPasaporte(r.sellos, r.puntoRecienGuardado);
-  html += `<p class="exito exito-principal">😃 ${saludo}¡sello de <b>${nombreActual}</b> registrado!</p>`;
+  html += `<p class="exito exito-principal">🎁 ${saludo}¡sello de <b>${nombreActual}</b> registrado!</p>`;
 
   if (r.completo) {
     html += r.anotadoAhora
-      ? `<p class="exito exito-principal">🎉 ¡Completaste el recorrido!</p><p class="exito">${mensajeFinal}</p>`
+      ? `<p class="exito exito-principal">🎄 ¡Feliz Navidad! ¡Completaste el recorrido! 🎁</p><p class="exito">${mensajeFinal}</p>`
       : `<p class="exito exito-principal">🎉 ${mensajeFinal}</p>`;
     html += `<p class="pista-cerrar">📱 Ya podés cerrar esta pestaña</p>`;
   } else {
@@ -927,6 +1030,26 @@ function renderResultado(r) {
   } else {
     reproducirSonidoAcierto();
   }
+}
+
+// Nieve suave de fondo (se omite si el celular pide menos movimiento).
+function crearNieve() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cont = document.createElement("div");
+  cont.className = "nieve";
+  const cantidad = window.innerWidth < 500 ? 22 : 40;
+  for (let i = 0; i < cantidad; i++) {
+    const c = document.createElement("span");
+    c.className = "copo";
+    c.textContent = Math.random() < 0.7 ? "❄" : "•";
+    c.style.left = (Math.random() * 100) + "vw";
+    c.style.fontSize = (10 + Math.random() * 16) + "px";
+    c.style.animationDuration = (7 + Math.random() * 9) + "s";
+    c.style.animationDelay = (-Math.random() * 12) + "s";
+    c.style.setProperty("--dx", ((Math.random() * 60) - 30) + "px");
+    cont.appendChild(c);
+  }
+  document.body.appendChild(cont);
 }
 
 function escapeHtml(str) {

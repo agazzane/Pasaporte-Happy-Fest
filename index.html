@@ -650,7 +650,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxQchCtqbJ5gkovFnrD5MRL
 /* Número de versión de la página. Se muestra chiquito en la pantalla del
  * Punto 1 (abajo a la derecha de la tarjeta). Cambialo acá con cada
  * actualización que subas. */
-const APP_VERSION = "V2.5";
+const APP_VERSION = "V2.6";
 
 /* Imágenes de sello por punto. Poné los archivos en site/img/ con estos
  * nombres, o cambiá las rutas acá. Si un punto no tiene imagen, se muestra
@@ -817,6 +817,7 @@ function filtrarNombre(el) {
 
 async function onSubmitFormulario(ev) {
   ev.preventDefault();
+  prepararSanta(); // se prepara acá, dentro del toque, para que el celular permita el audio después
   const telefono = document.getElementById("campoTelefono").value.trim();
   const nombreEl = document.getElementById("campoNombre");
   const nombre = nombreEl ? nombreEl.value.trim() : "";
@@ -1091,10 +1092,10 @@ function renderResultado(r) {
 
   if (r.completo) {
     fireworksEffect();
-    playFireworksSound();
+    reproducirSanta(playFireworksSound);
     vibrar([100, 150, 60, 150, 100, 150, 60, 150, 100]);
   } else {
-    reproducirSonidoAcierto();
+    reproducirSanta(reproducirSonidoAcierto);
   }
 }
 
@@ -1116,6 +1117,39 @@ function crearNieve() {
     cont.appendChild(c);
   }
   document.body.appendChild(cont);
+}
+
+// ── SONIDO DE SANTA (img/Santa.mp3) ─────────────────────────────────────────
+// Si el archivo no existe o el celular bloquea el audio, suena el sonido
+// sintético de siempre.
+let audioSanta = null;
+let _santaSonando = false;
+
+function prepararSanta() {
+  try {
+    _santaSonando = false;
+    audioSanta = new Audio("img/Santa.mp3");
+    audioSanta.preload = "auto";
+    audioSanta.muted = true; // "destraba" el audio sin que se escuche
+    const p = audioSanta.play();
+    if (p && p.then) {
+      p.then(() => {
+        if (!_santaSonando) { audioSanta.pause(); audioSanta.currentTime = 0; }
+        audioSanta.muted = false;
+      }).catch(() => { audioSanta.muted = false; });
+    }
+  } catch (e) { audioSanta = null; }
+}
+
+function reproducirSanta(alFallar) {
+  if (!audioSanta) { alFallar(); return; }
+  try {
+    _santaSonando = true;
+    audioSanta.muted = false;
+    audioSanta.currentTime = 0;
+    const p = audioSanta.play();
+    if (p && p.catch) p.catch(alFallar);
+  } catch (e) { alFallar(); }
 }
 
 function escapeHtml(str) {

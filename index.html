@@ -245,6 +245,27 @@
     line-height: 1.3;
   }
 
+  /* Botón que aparece solo si el celular bloquea la música automática */
+  .boton-musica {
+    position: fixed;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 1001;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-rosa);
+    background: rgba(255,251,243,.95);
+    border: 2px solid var(--color-primario);
+    border-radius: 999px;
+    padding: 8px 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.22);
+    cursor: pointer;
+    animation: latir 1.6s ease-in-out infinite;
+  }
+  @keyframes latir { 50% { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .boton-musica { animation: none; } }
+
   /* Pantalla final: tarjeta compacta (reno + recorrido) y premio grande */
   .exito-unido {
     margin: 14px 0 10px;
@@ -751,7 +772,7 @@ let CONFIG = null;
 // Los navegadores del celular no dejan reproducir audio sin un toque previo:
 // si el autoplay es bloqueado, arranca con el primer toque en la pantalla
 // (por ejemplo, al tocar el campo de teléfono).
-const VOLUMEN_FONDO = 0.5; // 0 a 1
+const VOLUMEN_FONDO = 0.25; // 0 a 1
 let audioFondo = null;
 let fondoDetenido = false;
 const EVENTOS_DESBLOQUEO = ["pointerup", "touchend", "click", "keydown"];
@@ -761,11 +782,26 @@ function alInteractuarFondo(ev) {
   if (ev.target && ev.target.closest && ev.target.closest("#btnSellar")) return; // el botón lo corta, no lo arranca
   intentarMusicaFondo();
 }
+function mostrarBotonMusica() {
+  if (document.getElementById("btnMusica") || fondoDetenido) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.id = "btnMusica";
+  b.className = "boton-musica";
+  b.textContent = "🔊 Activar música";
+  document.body.appendChild(b); // el toque lo recoge alInteractuarFondo
+}
+function ocultarBotonMusica() {
+  const b = document.getElementById("btnMusica");
+  if (b) b.remove();
+}
 function ponerDesbloqueoFondo() {
   EVENTOS_DESBLOQUEO.forEach(e => document.addEventListener(e, alInteractuarFondo, true));
+  mostrarBotonMusica();
 }
 function quitarDesbloqueoFondo() {
   EVENTOS_DESBLOQUEO.forEach(e => document.removeEventListener(e, alInteractuarFondo, true));
+  ocultarBotonMusica();
 }
 function intentarMusicaFondo() {
   if (!audioFondo || fondoDetenido) return;
@@ -825,7 +861,6 @@ async function init() {
 
   if (!punto || punto < 1) {
     finalizarCarga(inicioCarga, () => {
-      detenerMusicaFondo();
       contenido.innerHTML = `<p>Este código QR no es válido. Avisá a un organizador.</p>`;
     });
     return;
@@ -839,8 +874,7 @@ async function init() {
 
     if (punto > CONFIG.totalPuntos) {
       finalizarCarga(inicioCarga, () => {
-        detenerMusicaFondo();
-      contenido.innerHTML = `<p>Este código QR no es válido. Avisá a un organizador.</p>`;
+        contenido.innerHTML = `<p>Este código QR no es válido. Avisá a un organizador.</p>`;
       });
       return;
     }
@@ -954,7 +988,6 @@ function olvidarDatos() {
 }
 
 function renderYaTenido(guardado) {
-  detenerMusicaFondo(); // en esta pantalla no hay botón: sin música
   const sellos = guardado.sellos;
   const pendiente = sellos.findIndex(x => !x) + 1;
   const saludo = guardado.nombre ? primerNombre(guardado.nombre) + ", " : "";

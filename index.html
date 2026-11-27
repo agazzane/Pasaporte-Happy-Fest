@@ -599,7 +599,12 @@
   .sello-grande {
     width: 150px; height: 150px; margin: 4px auto 0;
     filter: drop-shadow(0 6px 10px rgba(0,0,0,.25));
-    animation: stampIn .6s cubic-bezier(.36,1.7,.4,1) both;
+    animation: giroPop 1s ease-out both;
+  }
+  @keyframes giroPop {
+    0%   { transform: scale(0) rotate(-360deg); }
+    70%  { transform: scale(1.15) rotate(8deg); }
+    100% { transform: scale(1) rotate(0); }
   }
   .sello-grande img { width: 100%; height: 100%; display: block; }
   @media (prefers-reduced-motion: reduce) { .sello-grande { animation: none; } }
@@ -614,6 +619,16 @@
     line-height: 1.02;
     margin: 0 0 12px;
     text-shadow: 0 2px 0 rgba(0,0,0,.08);
+  }
+  .intro-reno {
+    background: #E7F6EC; border: 1px solid #A8DDBC; color: #14663A;
+    border-radius: 14px; padding: 12px 14px; margin: 6px 0 8px;
+    font-size: 16px; font-weight: 600; line-height: 1.4;
+  }
+  .ya-tenido {
+    background: #FFF6E0; border: 1px solid #F2D88C; color: #7A5200;
+    border-radius: 14px; padding: 14px; margin: 0 0 8px;
+    font-size: 19px; font-weight: 700; line-height: 1.35;
   }
 </style>
 </head>
@@ -656,7 +671,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxQchCtqbJ5gkovFnrD5MRL
 /* Número de versión de la página. Se muestra chiquito en la pantalla del
  * Punto 1 (abajo a la derecha de la tarjeta). Cambialo acá con cada
  * actualización que subas. */
-const APP_VERSION = "V2.8";
+const APP_VERSION = "V3.0";
 
 /* Imágenes de sello por punto. Poné los archivos en site/img/ con estos
  * nombres, o cambiá las rutas acá. Si un punto no tiene imagen, se muestra
@@ -749,6 +764,10 @@ function mensajeUbicacion(p) {
 function renderFormulario() {
   const esPrimerPunto = punto === 1;
   const guardado = leerGuardado();
+  if (guardado.tel && guardado.sellos && guardado.sellos[punto - 1]) {
+    renderYaTenido(guardado);
+    return;
+  }
   const bloqueo = guardado.tel ? "readonly" : "";
   const reconocido = !esPrimerPunto && !!guardado.tel;
   const bloqueRecordado = guardado.tel
@@ -757,7 +776,7 @@ function renderFormulario() {
     : "";
   contenido.innerHTML = `
     <h2>${nombrePunto(punto)}</h2>
-    ${reconocido ? "" : `<p class="subtitulo">${esPrimerPunto ? "Ingresá tus datos para empezar tu pasaporte navideño. 🎄" : "Ingresá tu número de teléfono para sellar tu pasaporte."}</p>`}
+    ${esPrimerPunto ? `<p class="intro-reno">🦌 ¡Bienvenido/a al Pasaporte Happy Fest!<br>Para participar del sorteo tenés que juntar los <b>${CONFIG.totalPuntos} renos</b>, uno en cada Punto y en orden.<br>Ingresá tus datos para empezar.</p>` : (reconocido ? "" : `<p class="subtitulo">Ingresá tu número de teléfono para sumar tu reno.</p>`)}
     ${bloqueRecordado}
     <form id="formSello">
       ${reconocido ? "" : '<label class="etiqueta-campo" for="campoTelefono">Número de teléfono</label>'}
@@ -769,7 +788,7 @@ function renderFormulario() {
       <input id="campoNombre" type="text" name="nombre" placeholder="Ej: Juan Pérez" required value="${guardado.nombre}" ${bloqueo}
              maxlength="30" class="input-telefono"
              oninput="filtrarNombre(this)">` : ""}
-      <button type="submit" id="btnSellar" class="boton-principal">Sellar</button>
+      <button type="submit" id="btnSellar" class="boton-principal">Sumar reno</button>
     </form>
   `;
   document.getElementById("formSello").addEventListener("submit", onSubmitFormulario);
@@ -784,14 +803,20 @@ function renderFormulario() {
 /* Datos guardados en este celular (solo en el navegador, no en el servidor). */
 const CLAVE_TEL = "pasaporte_tel";
 const CLAVE_NOMBRE = "pasaporte_nombre";
+const CLAVE_SELLOS = "pasaporte_sellos";
 
 function leerGuardado() {
   try {
     const tel = (localStorage.getItem(CLAVE_TEL) || "").replace(/[^0-9]/g, "").slice(0, 12);
     const nombre = (localStorage.getItem(CLAVE_NOMBRE) || "").replace(/[^A-Za-zÀ-ÖØ-öø-ÿ\s]/g, "").slice(0, 30);
-    return { tel, nombre: tel ? nombre : "" };
+    let sellos = null;
+    try {
+      const crudo = JSON.parse(localStorage.getItem(CLAVE_SELLOS) || "null");
+      if (tel && Array.isArray(crudo) && CONFIG && crudo.length === CONFIG.totalPuntos) sellos = crudo.map(Boolean);
+    } catch (e2) { sellos = null; }
+    return { tel, nombre: tel ? nombre : "", sellos };
   } catch (e) {
-    return { tel: "", nombre: "" };
+    return { tel: "", nombre: "", sellos: null };
   }
 }
 
@@ -802,12 +827,51 @@ function guardarDatos(tel, nombre) {
   } catch (e) { /* modo privado: simplemente no se recuerda */ }
 }
 
+function guardarSellos(sellos) {
+  try { localStorage.setItem(CLAVE_SELLOS, JSON.stringify(sellos.map(Boolean))); } catch (e) { /* nada */ }
+}
+
+function mostrarEncabezado() {
+  const logo = document.getElementById("logo");
+  const env = document.getElementById("logoEnvoltorio");
+  if (env && logo && logo.naturalWidth > 0) env.style.display = "";
+  const barra = document.getElementById("barraSuperior");
+  if (barra) barra.style.display = "";
+  const banner = document.getElementById("bannerFest");
+  if (banner) banner.style.display = "";
+}
+
 function olvidarDatos() {
   try {
     localStorage.removeItem(CLAVE_TEL);
     localStorage.removeItem(CLAVE_NOMBRE);
+    localStorage.removeItem(CLAVE_SELLOS);
   } catch (e) { /* nada */ }
+  mostrarEncabezado();
   renderFormulario();
+}
+
+function renderYaTenido(guardado) {
+  const sellos = guardado.sellos;
+  const pendiente = sellos.findIndex(x => !x) + 1;
+  const saludo = guardado.nombre ? primerNombre(guardado.nombre) + ", " : "";
+  let html = renderPasaporte(sellos, null);
+  if (pendiente) {
+    const ubic = mensajeUbicacion(pendiente);
+    html += `<p class="ya-tenido">${saludo}¡ese reno ya lo tenés! 😄<br>Seguí para el <b>${nombrePunto(pendiente)}</b></p>`;
+    if (ubic) html += `<p class="ubicacion">${ICONO_UBICACION}${ubic}</p>`;
+  } else {
+    const mensajeFinal = (CONFIG.mensajeFinal && CONFIG.mensajeFinal.trim())
+      ? CONFIG.mensajeFinal.trim()
+      : "Ya estás anotado/a en el sorteo.";
+    html += `<p class="exito">🎉 ${saludo}ya juntaste los ${CONFIG.totalPuntos} renos. ${mensajeFinal}</p>`;
+  }
+  html += `<p class="pista-cerrar">📱 Podés cerrar esta pestaña y escanear el próximo QR cuando quieras</p>`;
+  html += `<p style="margin:4px 0 0"><button type="button" class="enlace-cambiar" onclick="olvidarDatos()">¿No sos vos? Cambiar</button></p>`;
+  contenido.innerHTML = html;
+  ocultarEncabezado();
+  const vt = document.getElementById("versionTag");
+  if (vt) { vt.textContent = APP_VERSION; vt.style.display = "block"; }
 }
 
 function filtrarNombre(el) {
@@ -843,11 +907,12 @@ async function onSubmitFormulario(ev) {
 
     if (data.ok || data.motivo === "ya_tenia_este_punto" || data.motivo === "orden_incorrecto") {
       guardarDatos(telefono, data.nombre || nombre);
+      if (Array.isArray(data.sellos)) guardarSellos(data.sellos);
     }
 
     renderResultado(data);
   } catch (err) {
-    contenido.innerHTML = `<p class="error-carga">No se pudo procesar el sello.\n\n${escapeHtml(err.message)}</p>
+    contenido.innerHTML = `<p class="error-carga">No se pudo registrar el reno.\n\n${escapeHtml(err.message)}</p>
       <button type="button" class="boton-secundario" onclick="location.reload()">Volver a intentar</button>`;
   }
 }
@@ -869,7 +934,7 @@ function renderPasaporte(sellos, puntoNuevo) {
       const esNuevo = p === puntoNuevo;
       const src = IMAGENES_SELLO[p];
       const contenidoCasillero = src
-        ? `<img src="${src}" alt="Sello ${p}" onerror="this.parentElement.innerHTML='<span class=&quot;check&quot;>✓</span>'">`
+        ? `<img src="${src}" alt="Reno ${p}" onerror="this.parentElement.innerHTML='<span class=&quot;check&quot;>✓</span>'">`
         : `<span class="check">✓</span>`;
       html += `<div class="casillero lleno${esNuevo ? " nuevo" : ""}">${contenidoCasillero}</div>`;
     } else {
@@ -1044,7 +1109,7 @@ function renderResultado(r) {
     const lineaUbicacion = ubic ? `<p class="ubicacion">${ICONO_UBICACION}${ubic}</p>` : "";
 
     if (r.motivo === "debe_empezar_por_1") {
-      html += `<p class="aviso">🚀 ¡Epa! Todavía no arrancaste tu pasaporte. Empezá por el <b>${nombrePunto(1)}</b> para sumar tu primer sello</p>${lineaUbicacion}`;
+      html += `<p class="aviso">🚀 ¡Epa! Todavía no arrancaste tu pasaporte. Empezá por el <b>${nombrePunto(1)}</b> para sumar tu primer reno</p>${lineaUbicacion}`;
     } else if (r.motivo === "ya_tenia_este_punto") {
       html += `<p class="aviso" style="font-size:17px;">${saludo}¡Ese ya lo tenés guardado! 😄<br>Seguí para el <b>${nombrePendiente}</b></p>${lineaUbicacion}`;
     } else if (r.motivo === "orden_incorrecto") {
@@ -1070,10 +1135,10 @@ function renderResultado(r) {
 
   const srcGrande = IMAGENES_SELLO[r.puntoRecienGuardado];
   if (srcGrande) {
-    html += `<div class="sello-grande"><img src="${srcGrande}" alt="Sello ${r.puntoRecienGuardado}" onerror="this.parentElement.style.display='none'"></div>`;
+    html += `<div class="sello-grande"><img src="${srcGrande}" alt="Reno ${r.puntoRecienGuardado}" onerror="this.parentElement.style.display='none'"></div>`;
   }
   html += renderPasaporte(r.sellos, r.puntoRecienGuardado);
-  html += `<p class="exito exito-principal">🎁 ${saludo}¡sello de <b>${nombreActual}</b> registrado!</p>`;
+  html += `<p class="exito exito-principal">🎁 ${saludo}¡reno de <b>${nombreActual}</b> registrado!</p>`;
 
   if (r.completo) {
     html += r.anotadoAhora

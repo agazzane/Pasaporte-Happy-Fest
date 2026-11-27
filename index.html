@@ -588,6 +588,14 @@
     .tarjeta::after { animation: none; }
     .nieve { display: none; }
   }
+  .recordado {
+    background: #E7F6EC; border: 1px solid #A8DDBC; color: #14663A;
+    border-radius: 14px; padding: 10px 12px; font-size: 15px; font-weight: 600; margin: 0 0 6px;
+  }
+  .enlace-cambiar {
+    background: none; border: 0; padding: 4px 0 0; font: inherit; font-size: 13px;
+    color: #C8202F; text-decoration: underline; cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -629,17 +637,17 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxQchCtqbJ5gkovFnrD5MRL
 /* Número de versión de la página. Se muestra chiquito en la pantalla del
  * Punto 1 (abajo a la derecha de la tarjeta). Cambialo acá con cada
  * actualización que subas. */
-const APP_VERSION = "V2.1";
+const APP_VERSION = "V2.2";
 
 /* Imágenes de sello por punto. Poné los archivos en site/img/ con estos
  * nombres, o cambiá las rutas acá. Si un punto no tiene imagen, se muestra
  * un ✓ verde en su casillero. */
 const IMAGENES_SELLO = {
-  1: "img/sello-1.jpg",
-  2: "img/sello-2.jpg",
-  3: "img/sello-3.jpg",
-  4: "img/sello-4.jpg",
-  5: "img/sello-5.jpg"
+  1: "img/sello-1.png",
+  2: "img/sello-2.png",
+  3: "img/sello-3.png",
+  4: "img/sello-4.png",
+  5: "img/sello-5.png"
 };
 
 /* Tiempo mínimo (ms) que se muestra el QR girando antes de pasar al
@@ -721,17 +729,23 @@ function mensajeUbicacion(p) {
 
 function renderFormulario() {
   const esPrimerPunto = punto === 1;
+  const guardado = leerGuardado();
+  const bloqueRecordado = guardado.tel
+    ? `<p class="recordado">👋 ¡Hola${guardado.nombre ? ", " + primerNombre(guardado.nombre) : ""}! Ya tenemos tu número.<br>
+         <button type="button" class="enlace-cambiar" onclick="olvidarDatos()">¿No sos vos? Cambiar</button></p>`
+    : "";
   contenido.innerHTML = `
     <h2>${nombrePunto(punto)}</h2>
     <p class="subtitulo">${esPrimerPunto ? "Ingresá tus datos para empezar tu pasaporte navideño. 🎄" : "Ingresá tu número de teléfono para sellar tu pasaporte."}</p>
+    ${bloqueRecordado}
     <form id="formSello">
       <label class="etiqueta-campo" for="campoTelefono">Número de teléfono</label>
-      <input id="campoTelefono" type="tel" name="telefono" placeholder="Ej: 1122334455" required
+      <input id="campoTelefono" type="tel" name="telefono" placeholder="Ej: 1122334455" required value="${guardado.tel}"
              inputmode="numeric" pattern="[0-9]*" maxlength="12" class="input-telefono"
              oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)">
       ${esPrimerPunto ? `
       <label class="etiqueta-campo" for="campoNombre">Nombre y apellido</label>
-      <input id="campoNombre" type="text" name="nombre" placeholder="Ej: Juan Pérez" required
+      <input id="campoNombre" type="text" name="nombre" placeholder="Ej: Juan Pérez" required value="${guardado.nombre}"
              maxlength="30" class="input-telefono"
              oninput="filtrarNombre(this)">` : ""}
       <button type="submit" id="btnSellar" class="boton-principal">Sellar</button>
@@ -744,6 +758,35 @@ function renderFormulario() {
     versionTag.textContent = APP_VERSION;
     versionTag.style.display = "block";
   }
+}
+
+/* Datos guardados en este celular (solo en el navegador, no en el servidor). */
+const CLAVE_TEL = "pasaporte_tel";
+const CLAVE_NOMBRE = "pasaporte_nombre";
+
+function leerGuardado() {
+  try {
+    const tel = (localStorage.getItem(CLAVE_TEL) || "").replace(/[^0-9]/g, "").slice(0, 12);
+    const nombre = (localStorage.getItem(CLAVE_NOMBRE) || "").replace(/[^A-Za-zÀ-ÖØ-öø-ÿ\s]/g, "").slice(0, 30);
+    return { tel, nombre: tel ? nombre : "" };
+  } catch (e) {
+    return { tel: "", nombre: "" };
+  }
+}
+
+function guardarDatos(tel, nombre) {
+  try {
+    localStorage.setItem(CLAVE_TEL, tel);
+    if (nombre) localStorage.setItem(CLAVE_NOMBRE, nombre);
+  } catch (e) { /* modo privado: simplemente no se recuerda */ }
+}
+
+function olvidarDatos() {
+  try {
+    localStorage.removeItem(CLAVE_TEL);
+    localStorage.removeItem(CLAVE_NOMBRE);
+  } catch (e) { /* nada */ }
+  renderFormulario();
 }
 
 function filtrarNombre(el) {
@@ -775,6 +818,10 @@ async function onSubmitFormulario(ev) {
     const data = await res.json();
 
     if (data.error) throw new Error(data.error);
+
+    if (data.ok || data.motivo === "ya_tenia_este_punto" || data.motivo === "orden_incorrecto") {
+      guardarDatos(telefono, data.nombre || nombre);
+    }
 
     renderResultado(data);
   } catch (err) {

@@ -630,6 +630,29 @@
     border-radius: 14px; padding: 14px; margin: 0 0 8px;
     font-size: 19px; font-weight: 700; line-height: 1.35;
   }
+  /* ===== PANTALLA COMPACTA (sin scroll) ===== */
+  body { padding: 10px 12px; min-height: 100vh; min-height: 100dvh; }
+  .tarjeta { padding: 40px 18px 22px; }
+  .logo-envoltorio { width: 66px; height: 66px; margin: 0 auto 8px; padding: 3px; }
+  .logo { border-width: 3px; }
+  .barra-superior { margin-bottom: 8px; }
+  .banner-fest { font-size: clamp(30px, 9vw, 42px); margin: 0 0 6px; }
+  h2 { font-size: 30px; margin: 0 0 4px; }
+  .intro-reno { font-size: 15px; padding: 9px 12px; margin: 4px 0 2px; line-height: 1.35; }
+  .etiqueta-campo { margin: 8px 2px 3px; }
+  .input-telefono { font-size: 18px; padding: 10px 14px; margin: 3px 0 2px; }
+  .boton-principal { font-size: 20px; padding: 9px 28px; margin-top: 12px; }
+  @media (max-width: 380px) {
+    .tarjeta { padding: 40px 14px 20px; }
+    .logo-envoltorio { width: 58px; height: 58px; }
+    h2 { font-size: 28px; }
+  }
+  @media (max-height: 700px) { .logo-envoltorio { display: none; } }
+  @media (max-height: 600px) {
+    .barra-superior { display: none; }
+    .banner-fest { font-size: 28px; }
+    .intro-reno { font-size: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -671,7 +694,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxQchCtqbJ5gkovFnrD5MRL
 /* Número de versión de la página. Se muestra chiquito en la pantalla del
  * Punto 1 (abajo a la derecha de la tarjeta). Cambialo acá con cada
  * actualización que subas. */
-const APP_VERSION = "V3.0";
+const APP_VERSION = "V3.1";
 
 /* Imágenes de sello por punto. Poné los archivos en site/img/ con estos
  * nombres, o cambiá las rutas acá. Si un punto no tiene imagen, se muestra
@@ -754,7 +777,8 @@ async function init() {
 }
 
 function nombrePunto(p) {
-  return (CONFIG.nombresPuntos && CONFIG.nombresPuntos[p]) || ("Punto " + p);
+  const n = (CONFIG.nombresPuntos && CONFIG.nombresPuntos[p]) || ("Reno " + p);
+  return String(n).replace(/^Punto\s+(\d+)$/i, "Reno $1");
 }
 
 function mensajeUbicacion(p) {
@@ -763,7 +787,7 @@ function mensajeUbicacion(p) {
 
 function renderFormulario() {
   const esPrimerPunto = punto === 1;
-  const guardado = leerGuardado();
+  const guardado = esPrimerPunto ? { tel: "", nombre: "", sellos: null } : leerGuardado(); // el Punto 1 nunca usa lo guardado
   if (guardado.tel && guardado.sellos && guardado.sellos[punto - 1]) {
     renderYaTenido(guardado);
     return;
@@ -776,7 +800,7 @@ function renderFormulario() {
     : "";
   contenido.innerHTML = `
     <h2>${nombrePunto(punto)}</h2>
-    ${esPrimerPunto ? `<p class="intro-reno">🦌 ¡Bienvenido/a al Pasaporte Happy Fest!<br>Para participar del sorteo tenés que juntar los <b>${CONFIG.totalPuntos} renos</b>, uno en cada Punto y en orden.<br>Ingresá tus datos para empezar.</p>` : (reconocido ? "" : `<p class="subtitulo">Ingresá tu número de teléfono para sumar tu reno.</p>`)}
+    ${esPrimerPunto ? `<p class="intro-reno">🦌 Para participar del sorteo tenés que juntar los <b>${CONFIG.totalPuntos} renos</b>, uno en cada puesto y en orden.</p>` : (reconocido ? "" : `<p class="subtitulo">Ingresá tu número de teléfono para sumar tu reno.</p>`)}
     ${bloqueRecordado}
     <form id="formSello">
       ${reconocido ? "" : '<label class="etiqueta-campo" for="campoTelefono">Número de teléfono</label>'}
@@ -1138,7 +1162,7 @@ function renderResultado(r) {
     html += `<div class="sello-grande"><img src="${srcGrande}" alt="Reno ${r.puntoRecienGuardado}" onerror="this.parentElement.style.display='none'"></div>`;
   }
   html += renderPasaporte(r.sellos, r.puntoRecienGuardado);
-  html += `<p class="exito exito-principal">🎁 ${saludo}¡reno de <b>${nombreActual}</b> registrado!</p>`;
+  html += `<p class="exito exito-principal">🎁 ${saludo}¡<b>${nombreActual}</b> conseguido!</p>`;
 
   if (r.completo) {
     html += r.anotadoAhora

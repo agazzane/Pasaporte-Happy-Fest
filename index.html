@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>🎄 Pasaporte Happy Fest Navideña</title>
+<title>🎅 Los renos de Papá Noel · Happy Fest Navideña</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Quicksand:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -683,7 +683,7 @@
   .barra-superior { margin-bottom: 8px; }
   .banner-fest { font-size: clamp(30px, 9vw, 42px); margin: 0 0 6px; }
   h2 { font-size: 30px; margin: 0 0 4px; }
-  .intro-reno { font-size: 15px; padding: 9px 12px; margin: 4px 0 2px; line-height: 1.35; }
+  .intro-reno { font-size: 14.5px; padding: 9px 12px; margin: 4px 0 2px; line-height: 1.35; }
   .etiqueta-campo { margin: 8px 2px 3px; }
   .input-telefono { font-size: 18px; padding: 10px 14px; margin: 3px 0 2px; }
   .boton-principal { font-size: 20px; padding: 9px 28px; margin-top: 12px; }
@@ -715,7 +715,7 @@
         <rect x="19" y="19" width="3" height="3"></rect>
       </svg>
     </div>
-    <p class="loader-texto">Cargando tu pasaporte navideño...</p>
+    <p class="loader-texto">Buscando a los renos de Papá Noel...</p>
   </div>
 
   <div class="tarjeta" id="tarjeta">
@@ -769,7 +769,7 @@ let CONFIG = null;
 
 // ── MÚSICA DE FONDO (img/Renos.mp3) ─────────────────────────────────────────
 // Suena sin cortes desde que carga la página hasta que llega el resultado de
-// "Sumar reno" (ahí baja suave mientras entra el otro sonido). Se usa Web Audio
+// "Encontrar reno" (ahí baja suave mientras entra el otro sonido). Se usa Web Audio
 // para que el bucle sea continuo: cada vuelta empieza SOLAPE_S segundos antes
 // de que termine la anterior y se mezclan (fundido cruzado).
 // Los celulares no dejan reproducir audio sin un toque previo: si lo bloquean,
@@ -883,7 +883,7 @@ async function iniciarMusicaFondo() {
   intentarMusicaFondo();
 }
 
-// Al tocar "Sumar reno": la música NO se corta; solo se evita que arranque de nuevo.
+// Al tocar "Encontrar reno": la música NO se corta; solo se evita que arranque de nuevo.
 function soltarMusicaFondo() {
   fondoDetenido = true;
   quitarDesbloqueoFondo();
@@ -972,6 +972,12 @@ function nombrePunto(p) {
   return String(n).replace(/^Punto\s+(\d+)$/i, "Reno $1");
 }
 
+// "al Reno 2" (si el nombre es Reno N) o "a Rodolfo" (si en el Excel tiene nombre propio)
+function aReno(p) {
+  const n = nombrePunto(p);
+  return (/^Reno\s+\d+$/i.test(n) ? "al " : "a ") + "<b>" + n + "</b>";
+}
+
 function mensajeUbicacion(p) {
   return (CONFIG.mensajesUbicacion && CONFIG.mensajesUbicacion[p]) || "";
 }
@@ -991,7 +997,7 @@ function renderFormulario() {
     : "";
   contenido.innerHTML = `
     <h2>${nombrePunto(punto)}</h2>
-    ${esPrimerPunto ? `<p class="intro-reno">🦌 Para participar del sorteo tenés que juntar los <b>${CONFIG.totalPuntos} renos</b>, uno en cada puesto y en orden.</p>` : (reconocido ? "" : `<p class="subtitulo">Ingresá tu número de teléfono para sumar tu reno.</p>`)}
+    ${esPrimerPunto ? `<p class="intro-reno">🎅 <b>¡Ho ho ho... tenemos un problema!</b><br>Papá Noel perdió a sus <b>${CONFIG.totalPuntos} renos</b> y sin ellos no puede salir en su trineo. ¡Necesita tu ayuda!<br>Cada reno se escondió en un puesto distinto del Happy Fest. Encontralos a todos, <b>en orden</b>, y participás del sorteo.</p>` : (reconocido ? "" : `<p class="subtitulo">Ingresá tu número de teléfono para registrar el reno que encontraste.</p>`)}
     ${bloqueRecordado}
     <form id="formSello">
       ${reconocido ? "" : '<label class="etiqueta-campo" for="campoTelefono">Número de teléfono</label>'}
@@ -1003,7 +1009,7 @@ function renderFormulario() {
       <input id="campoNombre" type="text" name="nombre" placeholder="Ej: Juan Pérez" required value="${guardado.nombre}" ${bloqueo}
              maxlength="30" class="input-telefono"
              oninput="filtrarNombre(this)">` : ""}
-      <button type="submit" id="btnSellar" class="boton-principal">Sumar reno</button>
+      <button type="submit" id="btnSellar" class="boton-principal">Encontrar reno</button>
     </form>
   `;
   document.getElementById("formSello").addEventListener("submit", onSubmitFormulario);
@@ -1073,13 +1079,13 @@ function renderYaTenido(guardado) {
   let html = renderPasaporte(sellos, null);
   if (pendiente) {
     const ubic = mensajeUbicacion(pendiente);
-    html += `<p class="ya-tenido">${saludo}¡ese reno ya lo tenés! 😄<br>Seguí para el <b>${nombrePunto(pendiente)}</b></p>`;
+    html += `<p class="ya-tenido">${saludo}¡a ese reno ya lo rescataste! 😄<br>Seguí buscando ${aReno(pendiente)}</p>`;
     if (ubic) html += `<p class="ubicacion">${ICONO_UBICACION}${ubic}</p>`;
   } else {
     const mensajeFinal = (CONFIG.mensajeFinal && CONFIG.mensajeFinal.trim())
       ? CONFIG.mensajeFinal.trim()
       : "Ya estás anotado/a en el sorteo.";
-    html += `<p class="exito">🎉 ${saludo}ya juntaste los ${CONFIG.totalPuntos} renos. ${mensajeFinal}</p>`;
+    html += `<p class="exito">🎄 ${saludo}¡ya encontraste a los ${CONFIG.totalPuntos} renos! ${mensajeFinal}</p>`;
   }
   html += `<p class="pista-cerrar">📱 Podés cerrar esta pestaña y escanear el próximo QR cuando quieras</p>`;
   html += `<p style="margin:4px 0 0"><button type="button" class="enlace-cambiar" onclick="olvidarDatos()">¿No sos vos? Cambiar</button></p>`;
@@ -1110,7 +1116,7 @@ async function onSubmitFormulario(ev) {
 
   const btn = document.getElementById("btnSellar");
   btn.disabled = true;
-  btn.innerHTML = `<span class="spinner"></span> Procesando...`;
+  btn.innerHTML = `<span class="spinner"></span> Buscando...`;
 
   try {
     const qs = new URLSearchParams({ action: "sellar", punto: String(punto), telefono });
@@ -1323,16 +1329,15 @@ function renderResultado(r) {
 
   if (!r.ok) {
     html += renderPasaporte(r.sellos, null);
-    const nombrePendiente = nombrePunto(r.puntoPendiente);
-    const ubic = mensajeUbicacion(r.puntoPendiente);
+        const ubic = mensajeUbicacion(r.puntoPendiente);
     const lineaUbicacion = ubic ? `<p class="ubicacion">${ICONO_UBICACION}${ubic}</p>` : "";
 
     if (r.motivo === "debe_empezar_por_1") {
-      html += `<p class="aviso">🚀 ¡Epa! Todavía no arrancaste tu pasaporte. Empezá por el <b>${nombrePunto(1)}</b> para sumar tu primer reno</p>${lineaUbicacion}`;
+      html += `<p class="aviso">🎅 ¡Epa! Todavía no empezaste la búsqueda. Empezá por ${aReno(1)} para encontrar tu primer reno</p>${lineaUbicacion}`;
     } else if (r.motivo === "ya_tenia_este_punto") {
-      html += `<p class="aviso" style="font-size:17px;">${saludo}¡Ese ya lo tenés guardado! 😄<br>Seguí para el <b>${nombrePendiente}</b></p>${lineaUbicacion}`;
+      html += `<p class="aviso" style="font-size:17px;">${saludo}¡A ese reno ya lo rescataste! 😄<br>Seguí buscando ${aReno(r.puntoPendiente)}</p>${lineaUbicacion}`;
     } else if (r.motivo === "orden_incorrecto") {
-      html += `<p class="aviso">${saludo}¡Epa, en orden! Primero el <b>${nombrePendiente}</b> y después seguimos</p>${lineaUbicacion}`;
+      html += `<p class="aviso">${saludo}¡Epa, los renos se esconden en fila! Primero tenés que encontrar ${aReno(r.puntoPendiente)}</p>${lineaUbicacion}`;
     }
     html += `<p class="pista-cerrar">📱 Podés cerrar esta pestaña y escanear el próximo QR cuando quieras</p>`;
     contenido.innerHTML = html;
@@ -1346,7 +1351,7 @@ function renderResultado(r) {
 
   if (r.yaEstabaCompletoAntes) {
     html += renderPasaporte(r.sellos, null);
-    html += `<p class="exito">🎉 ${saludo}ya habías completado todo el recorrido. ${mensajeFinal}</p>`;
+    html += `<p class="exito">🎄 ${saludo}¡ya habías encontrado a los ${CONFIG.totalPuntos} renos! ${mensajeFinal}</p>`;
     html += `<p class="pista-cerrar">📱 Ya podés cerrar esta pestaña</p>`;
     contenido.innerHTML = html;
     return;
@@ -1358,12 +1363,12 @@ function renderResultado(r) {
   }
   html += renderPasaporte(r.sellos, r.puntoRecienGuardado);
   if (!r.completo) {
-    html += `<p class="exito exito-principal">🎁 ${saludo}¡<b>${nombreActual}</b> conseguido!</p>`;
+    html += `<p class="exito exito-principal">🦌 ${saludo}¡encontraste ${aReno(punto)}!<br><span style="font-size:16px;font-weight:600;">Papá Noel te lo agradece.</span></p>`;
   }
 
   if (r.completo) {
-    html += `<div class="exito exito-unido"><div class="linea-reno">🎁 ${saludo}¡<b>${nombreActual}</b> conseguido!</div>`
-          + (r.anotadoAhora ? `<div class="linea-completo">🎄 ¡Completaste el recorrido!</div>` : ``)
+    html += `<div class="exito exito-unido"><div class="linea-reno">🦌 ${saludo}¡encontraste ${aReno(punto)}!</div>`
+          + (r.anotadoAhora ? `<div class="linea-completo">🎄 ¡Los ${CONFIG.totalPuntos} renos están de vuelta! Gracias a vos, Papá Noel ya puede salir en su trineo.</div>` : ``)
           + `</div>`;
     html += `<p class="exito exito-premio">${mensajeFinal}</p>`;
     html += `<p class="pista-cerrar">📱 Ya podés cerrar esta pestaña</p>`;
@@ -1372,8 +1377,7 @@ function renderResultado(r) {
     if (proximoPendiente && proximoPendiente <= CONFIG.totalPuntos) {
       const ubic = mensajeUbicacion(proximoPendiente);
       if (ubic) {
-        const nombreProximo = nombrePunto(proximoPendiente);
-        html += `<p class="proxima-parada">Tu próxima parada es el <b style="font-size:19px;">${nombreProximo}</b>. ¡Vamos por ese QR! ${ICONO_QR}</p>`;
+        html += `<p class="proxima-parada">Ahora a buscar ${aReno(proximoPendiente).replace("<b>", "<b style=\"font-size:19px;\">")}. ¡Vamos por ese QR! ${ICONO_QR}</p>`;
         html += `<p class="ubicacion">${ICONO_UBICACION}${ubic}</p>`;
       }
     }

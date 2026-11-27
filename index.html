@@ -1048,21 +1048,22 @@ function fireworksEffect() {
         const a = Math.random() * Math.PI * 2, sp = 2.5 + Math.random() * 5.5;
         particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color: FIREWORKS_COLORS[Math.floor(Math.random() * FIREWORKS_COLORS.length)] });
       }
-    }, i * 280));
+    }, i * 560));
   });
 
   const t0 = performance.now();
+  const VEL = 0.5; // 0.5 = el efecto dura el doble (1 = velocidad original)
   function frame(t) {
     c.clearRect(0, 0, canvas.width, canvas.height);
     particles.forEach(p => {
-      p.vy += 0.045; p.x += p.vx; p.y += p.vy; p.life -= 0.012;
+      p.vy += 0.045 * VEL; p.x += p.vx * VEL; p.y += p.vy * VEL; p.life -= 0.012 * VEL;
       c.globalAlpha = Math.max(p.life, 0);
       c.fillStyle = p.color;
       c.beginPath(); c.arc(p.x, p.y, 2.8, 0, Math.PI * 2); c.fill();
     });
     c.globalAlpha = 1;
     particles = particles.filter(p => p.life > 0);
-    if (t - t0 < 2600) {
+    if (t - t0 < 5200) {
       _fireworksRaf = requestAnimationFrame(frame);
     } else {
       c.clearRect(0, 0, canvas.width, canvas.height);

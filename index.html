@@ -746,7 +746,59 @@ const punto = parseInt(params.get("punto"), 10);
 
 let CONFIG = null;
 
+// ── MÚSICA DE FONDO (img/Renos.mp3) ─────────────────────────────────────────
+// Suena en bucle desde que carga la página hasta que se toca "Sumar reno".
+// Los navegadores del celular no dejan reproducir audio sin un toque previo:
+// si el autoplay es bloqueado, arranca con el primer toque en la pantalla
+// (por ejemplo, al tocar el campo de teléfono).
+const VOLUMEN_FONDO = 0.5; // 0 a 1
+let audioFondo = null;
+let fondoDetenido = false;
+const EVENTOS_DESBLOQUEO = ["pointerup", "touchend", "click", "keydown"];
+
+function alInteractuarFondo(ev) {
+  if (ev.type === "keydown" && ev.key === "Enter") return;
+  if (ev.target && ev.target.closest && ev.target.closest("#btnSellar")) return; // el botón lo corta, no lo arranca
+  intentarMusicaFondo();
+}
+function ponerDesbloqueoFondo() {
+  EVENTOS_DESBLOQUEO.forEach(e => document.addEventListener(e, alInteractuarFondo, true));
+}
+function quitarDesbloqueoFondo() {
+  EVENTOS_DESBLOQUEO.forEach(e => document.removeEventListener(e, alInteractuarFondo, true));
+}
+function intentarMusicaFondo() {
+  if (!audioFondo || fondoDetenido) return;
+  try {
+    const p = audioFondo.play();
+    if (p && p.then) {
+      p.then(quitarDesbloqueoFondo).catch(() => { if (!fondoDetenido) ponerDesbloqueoFondo(); });
+    }
+  } catch (e) { /* nada */ }
+}
+function iniciarMusicaFondo() {
+  try {
+    audioFondo = new Audio("img/Renos.mp3");
+    audioFondo.loop = true;
+    audioFondo.volume = VOLUMEN_FONDO;
+    audioFondo.preload = "auto";
+    audioFondo.addEventListener("error", () => { fondoDetenido = true; quitarDesbloqueoFondo(); }); // si el archivo no existe
+  } catch (e) { audioFondo = null; return; }
+  intentarMusicaFondo();
+}
+function detenerMusicaFondo() {
+  fondoDetenido = true;
+  quitarDesbloqueoFondo();
+  if (audioFondo) { try { audioFondo.pause(); audioFondo.currentTime = 0; } catch (e) { /* nada */ } }
+}
+// Si el celular se bloquea o cambian de pestaña, se pausa; al volver, sigue.
+document.addEventListener("visibilitychange", () => {
+  if (!audioFondo || fondoDetenido) return;
+  if (document.hidden) audioFondo.pause(); else intentarMusicaFondo();
+});
+
 crearNieve();
+iniciarMusicaFondo();
 init();
 
 /* Oculta el QR girando con un fundido suave. La tarjeta de atrás ya tiene
@@ -773,6 +825,7 @@ async function init() {
 
   if (!punto || punto < 1) {
     finalizarCarga(inicioCarga, () => {
+      detenerMusicaFondo();
       contenido.innerHTML = `<p>Este código QR no es válido. Avisá a un organizador.</p>`;
     });
     return;
@@ -786,7 +839,8 @@ async function init() {
 
     if (punto > CONFIG.totalPuntos) {
       finalizarCarga(inicioCarga, () => {
-        contenido.innerHTML = `<p>Este código QR no es válido. Avisá a un organizador.</p>`;
+        detenerMusicaFondo();
+      contenido.innerHTML = `<p>Este código QR no es válido. Avisá a un organizador.</p>`;
       });
       return;
     }
@@ -900,6 +954,7 @@ function olvidarDatos() {
 }
 
 function renderYaTenido(guardado) {
+  detenerMusicaFondo(); // en esta pantalla no hay botón: sin música
   const sellos = guardado.sellos;
   const pendiente = sellos.findIndex(x => !x) + 1;
   const saludo = guardado.nombre ? primerNombre(guardado.nombre) + ", " : "";
@@ -935,6 +990,7 @@ function filtrarNombre(el) {
 
 async function onSubmitFormulario(ev) {
   ev.preventDefault();
+  detenerMusicaFondo();
   prepararSonidos(punto === CONFIG.totalPuntos); // dentro del toque, para que el celular permita el audio después
   const telefono = document.getElementById("campoTelefono").value.trim();
   const nombreEl = document.getElementById("campoNombre");

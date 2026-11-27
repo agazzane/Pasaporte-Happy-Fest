@@ -768,18 +768,30 @@ const punto = parseInt(params.get("punto"), 10);
 let CONFIG = null;
 
 // ── MÚSICA DE FONDO (img/Renos.mp3) ─────────────────────────────────────────
-// Suena en bucle desde que carga la página hasta que se toca "Sumar reno".
-// Los navegadores del celular no dejan reproducir audio sin un toque previo:
-// si el autoplay es bloqueado, arranca con el primer toque en la pantalla
-// (por ejemplo, al tocar el campo de teléfono).
+// Suena sin cortes desde que carga la página hasta que llega el resultado de
+// "Sumar reno" (ahí baja suave mientras entra el otro sonido). Se usa Web Audio
+// para que el bucle sea continuo: cada vuelta empieza SOLAPE_S segundos antes
+// de que termine la anterior y se mezclan (fundido cruzado).
+// Los celulares no dejan reproducir audio sin un toque previo: si lo bloquean,
+// aparece el botón "Activar música" y arranca con el primer toque.
 const VOLUMEN_FONDO = 0.25; // 0 a 1
-let audioFondo = null;
-let fondoDetenido = false;
+const SOLAPE_S = 3;         // segundos de mezcla entre una vuelta y la siguiente
+const FADE_SALIDA_S = 0.8;  // segundos que tarda en bajar al cortarse
+let ctxFondo = null, masterFondo = null, bufferFondo = null;
+let timerFondo = null, proximoInicioFondo = 0;
+let fondoSonando = false, fondoDetenido = false, fondoApagando = false;
 const EVENTOS_DESBLOQUEO = ["pointerup", "touchend", "click", "keydown"];
+const CURVA_ENTRADA = new Float32Array(64);
+const CURVA_SALIDA = new Float32Array(64);
+for (let i = 0; i < 64; i++) {
+  const x = i / 63;
+  CURVA_ENTRADA[i] = Math.sin(x * Math.PI / 2); // mezcla de potencia constante:
+  CURVA_SALIDA[i] = Math.cos(x * Math.PI / 2);  // el volumen no "se hunde" a mitad
+}
 
 function alInteractuarFondo(ev) {
   if (ev.type === "keydown" && ev.key === "Enter") return;
-  if (ev.target && ev.target.closest && ev.target.closest("#btnSellar")) return; // el botón lo corta, no lo arranca
+  if (ev.target && ev.target.closest && ev.target.closest("#btnSellar")) return; // el botón no arranca la música
   intentarMusicaFondo();
 }
 function mostrarBotonMusica() {
@@ -803,34 +815,101 @@ function quitarDesbloqueoFondo() {
   EVENTOS_DESBLOQUEO.forEach(e => document.removeEventListener(e, alInteractuarFondo, true));
   ocultarBotonMusica();
 }
-function intentarMusicaFondo() {
-  if (!audioFondo || fondoDetenido) return;
-  try {
-    const p = audioFondo.play();
-    if (p && p.then) {
-      p.then(quitarDesbloqueoFondo).catch(() => { if (!fondoDetenido) ponerDesbloqueoFondo(); });
-    }
-  } catch (e) { /* nada */ }
+
+// Programa una vuelta del audio a partir del instante `inicio` (reloj de Web Audio).
+function programarCiclo(inicio, esPrimera) {
+  const dur = bufferFondo.duration;
+  const solape = Math.min(SOLAPE_S, dur / 3);
+  const src = ctxFondo.createBufferSource();
+  src.buffer = bufferFondo;
+  const g = ctxFondo.createGain();
+  src.connect(g);
+  g.connect(masterFondo);
+  if (esPrimera) {
+    g.gain.setValueAtTime(0, inicio);
+    g.gain.linearRampToValueAtTime(1, inicio + 0.5);
+  } else {
+    g.gain.setValueCurveAtTime(CURVA_ENTRADA, inicio, solape);
+  }
+  g.gain.setValueCurveAtTime(CURVA_SALIDA, inicio + dur - solape, solape);
+  src.start(inicio);
+  src.stop(inicio + dur + 0.1);
+  proximoInicioFondo = inicio + dur - solape; // la próxima vuelta arranca mientras esta termina
 }
-function iniciarMusicaFondo() {
+
+function comenzarMusicaFondo() {
+  if (fondoSonando || fondoDetenido || !ctxFondo || !bufferFondo) return;
+  fondoSonando = true;
+  quitarDesbloqueoFondo();
+  programarCiclo(ctxFondo.currentTime + 0.05, true);
+  timerFondo = setInterval(() => {
+    if (!ctxFondo || ctxFondo.state !== "running") return;
+    if (ctxFondo.currentTime + 1.5 >= proximoInicioFondo) programarCiclo(proximoInicioFondo, false);
+  }, 250);
+}
+
+function intentarMusicaFondo() {
+  if (!ctxFondo || fondoDetenido) return;
+  const revisar = () => {
+    if (fondoDetenido || fondoSonando) return;
+    if (ctxFondo.state !== "running") { ponerDesbloqueoFondo(); return; } // bloqueado: espera un toque
+    comenzarMusicaFondo(); // si el archivo todavía no cargó, arranca apenas termine de cargar
+  };
   try {
-    audioFondo = new Audio("img/Renos.mp3");
-    audioFondo.loop = true;
-    audioFondo.volume = VOLUMEN_FONDO;
-    audioFondo.preload = "auto";
-    audioFondo.addEventListener("error", () => { fondoDetenido = true; quitarDesbloqueoFondo(); }); // si el archivo no existe
-  } catch (e) { audioFondo = null; return; }
+    const p = ctxFondo.resume();
+    if (p && p.then) p.then(revisar, revisar); else revisar();
+  } catch (e) { revisar(); }
+  setTimeout(revisar, 500); // por si el navegador deja la promesa colgada sin permiso
+}
+
+async function iniciarMusicaFondo() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    ctxFondo = new AC();
+    masterFondo = ctxFondo.createGain();
+    masterFondo.gain.value = VOLUMEN_FONDO;
+    masterFondo.connect(ctxFondo.destination);
+    intentarMusicaFondo(); // ya pide permiso mientras se descarga el archivo
+    const res = await fetch("img/Renos.mp3");
+    if (!res.ok) throw new Error("sin archivo");
+    const datos = await res.arrayBuffer();
+    bufferFondo = await new Promise((ok, mal) => ctxFondo.decodeAudioData(datos, ok, mal));
+  } catch (e) { // si el archivo no existe o no se puede leer, la página sigue en silencio
+    fondoDetenido = true;
+    quitarDesbloqueoFondo();
+    return;
+  }
   intentarMusicaFondo();
 }
-function detenerMusicaFondo() {
+
+// Al tocar "Sumar reno": la música NO se corta; solo se evita que arranque de nuevo.
+function soltarMusicaFondo() {
   fondoDetenido = true;
   quitarDesbloqueoFondo();
-  if (audioFondo) { try { audioFondo.pause(); audioFondo.currentTime = 0; } catch (e) { /* nada */ } }
 }
+
+// Cuando llega el resultado (o un error): baja suave y se apaga.
+function apagarMusicaFondo() {
+  fondoDetenido = true;
+  quitarDesbloqueoFondo();
+  if (!ctxFondo || fondoApagando) return;
+  fondoApagando = true;
+  clearInterval(timerFondo);
+  const ctx = ctxFondo;
+  try {
+    const ahora = ctx.currentTime;
+    masterFondo.gain.cancelScheduledValues(ahora);
+    masterFondo.gain.setValueAtTime(masterFondo.gain.value, ahora);
+    masterFondo.gain.linearRampToValueAtTime(0, ahora + FADE_SALIDA_S);
+  } catch (e) { /* nada */ }
+  setTimeout(() => { try { ctx.close(); } catch (e) { /* nada */ } }, FADE_SALIDA_S * 1000 + 150);
+}
+
 // Si el celular se bloquea o cambian de pestaña, se pausa; al volver, sigue.
 document.addEventListener("visibilitychange", () => {
-  if (!audioFondo || fondoDetenido) return;
-  if (document.hidden) audioFondo.pause(); else intentarMusicaFondo();
+  if (!ctxFondo || !fondoSonando || fondoApagando) return;
+  if (document.hidden) ctxFondo.suspend(); else ctxFondo.resume();
 });
 
 crearNieve();
@@ -1023,7 +1102,7 @@ function filtrarNombre(el) {
 
 async function onSubmitFormulario(ev) {
   ev.preventDefault();
-  detenerMusicaFondo();
+  soltarMusicaFondo(); // la música sigue hasta que cargue la pantalla siguiente
   prepararSonidos(punto === CONFIG.totalPuntos); // dentro del toque, para que el celular permita el audio después
   const telefono = document.getElementById("campoTelefono").value.trim();
   const nombreEl = document.getElementById("campoNombre");
@@ -1049,6 +1128,7 @@ async function onSubmitFormulario(ev) {
 
     renderResultado(data);
   } catch (err) {
+    apagarMusicaFondo();
     contenido.innerHTML = `<p class="error-carga">No se pudo registrar el reno.\n\n${escapeHtml(err.message)}</p>
       <button type="button" class="boton-secundario" onclick="location.reload()">Volver a intentar</button>`;
   }
@@ -1233,6 +1313,7 @@ function ocultarEncabezado() {
 }
 
 function renderResultado(r) {
+  apagarMusicaFondo();
   const versionTagEl = document.getElementById("versionTag");
   if (versionTagEl) versionTagEl.style.display = "block";
   const nombreActual = nombrePunto(punto);

@@ -245,6 +245,30 @@
     line-height: 1.3;
   }
 
+  /* Pantalla final: tarjeta compacta (reno + recorrido) y premio grande */
+  .exito-unido {
+    margin: 14px 0 10px;
+    padding: 12px 14px;
+    line-height: 1.3;
+  }
+  .exito-unido .linea-reno { font-size: 18px; font-weight: 700; }
+  .exito-unido .linea-completo {
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed #A9E9CA;
+  }
+  .exito-premio {
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.35;
+    padding: 18px 16px;
+    margin: 10px 0;
+    white-space: pre-line;
+    border: 2px solid #7ED6AB;
+  }
+
   .animo {
     font-size: 18px;
     font-weight: 700;
@@ -1163,12 +1187,15 @@ function renderResultado(r) {
     html += `<div class="sello-grande"><img src="${srcGrande}" alt="Reno ${r.puntoRecienGuardado}" onerror="this.parentElement.style.display='none'"></div>`;
   }
   html += renderPasaporte(r.sellos, r.puntoRecienGuardado);
-  html += `<p class="exito exito-principal">🎁 ${saludo}¡<b>${nombreActual}</b> conseguido!</p>`;
+  if (!r.completo) {
+    html += `<p class="exito exito-principal">🎁 ${saludo}¡<b>${nombreActual}</b> conseguido!</p>`;
+  }
 
   if (r.completo) {
-    html += r.anotadoAhora
-      ? `<p class="exito exito-principal">🎄 ¡Feliz Navidad! ¡Completaste el recorrido! 🎁</p><p class="exito">${mensajeFinal}</p>`
-      : `<p class="exito exito-principal">🎉 ${mensajeFinal}</p>`;
+    html += `<div class="exito exito-unido"><div class="linea-reno">🎁 ${saludo}¡<b>${nombreActual}</b> conseguido!</div>`
+          + (r.anotadoAhora ? `<div class="linea-completo">🎄 ¡Completaste el recorrido!</div>` : ``)
+          + `</div>`;
+    html += `<p class="exito exito-premio">${mensajeFinal}</p>`;
     html += `<p class="pista-cerrar">📱 Ya podés cerrar esta pestaña</p>`;
   } else {
     const proximoPendiente = r.puntoRecienGuardado ? r.puntoRecienGuardado + 1 : null;

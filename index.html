@@ -667,6 +667,7 @@
     line-height: 1.05; letter-spacing: 1px; text-transform: uppercase; color: #FFD76A; margin: 0 0 6px;
   }
   .intro-santa { font-size: 72px; line-height: 1; margin: 4px 0 8px; }
+  .intro-santa-img { display: block; height: clamp(120px, 25vh, 220px); width: auto; max-width: 100%; margin: 2px auto 8px; }
   .intro-titulo {
     font-family: 'Mountains of Christmas', 'Baloo 2', cursive; font-weight: 700;
     font-size: 40px; line-height: 1.05; margin: 0 0 14px; color: #FFFBF3;
@@ -686,6 +687,14 @@
     box-shadow: 0 6px 0 #B9801A; transition: transform .12s ease, box-shadow .12s ease;
   }
   .boton-empezar:active { transform: translateY(3px); box-shadow: 0 3px 0 #B9801A; }
+
+  @media (max-height: 760px) {
+    .intro-santa-img { height: clamp(96px, 17vh, 130px); margin: 0 auto 6px; }
+    .intro-titulo { font-size: 34px; margin-bottom: 10px; }
+    .intro-slots { margin-bottom: 10px; }
+    .intro-texto, .intro-premio { font-size: 17px; margin-bottom: 8px; }
+    .boton-empezar { font-size: 22px; padding: 9px 28px; margin-top: 8px; }
+  }
 
   /* ===== PANTALLA COMPACTA (sin scroll) ===== */
   body { padding: 10px 12px; min-height: 100vh; min-height: 100dvh; }
@@ -1001,7 +1010,8 @@ function renderIntro() {
   const total = CONFIG.totalPuntos;
   contenido.innerHTML = `
     <p class="intro-etiqueta">Happy Fest Navideña</p>
-    <div class="intro-santa">🎅</div>
+    <img class="intro-santa-img" src="img/PapaNoelPreocupado.png" alt="Papá Noel preocupado" width="520" height="741" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+    <div class="intro-santa" style="display:none">🎅</div>
     <h1 class="intro-titulo">¡Papá Noel perdió a sus ${total} renos!</h1>
     <div class="intro-slots">${'<div class="intro-slot">?</div>'.repeat(total)}</div>
     <p class="intro-texto">Ayudalo a encontrarlos: hay uno escondido en cada puesto, en orden.</p>

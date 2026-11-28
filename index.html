@@ -676,6 +676,38 @@
     border-radius: 14px; padding: 14px; margin: 0 0 8px;
     font-size: 19px; font-weight: 700; line-height: 1.35;
   }
+  /* ===== PANTALLA DE HISTORIA (solo Reno 1, antes del formulario) ===== */
+  .tarjeta.tarjeta-intro {
+    background: linear-gradient(180deg, #1E8A4F, #0F5132);
+    border-color: #FFFBF3;
+    color: #FFFBF3;
+  }
+  .tarjeta-intro #barraSuperior, .tarjeta-intro #bannerFest { display: none !important; }
+  .intro-etiqueta {
+    font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 15px;
+    letter-spacing: 1.6px; text-transform: uppercase; color: #FFD76A; margin: 0 0 4px;
+  }
+  .intro-santa { font-size: 72px; line-height: 1; margin: 4px 0 8px; }
+  .intro-titulo {
+    font-family: 'Mountains of Christmas', 'Baloo 2', cursive; font-weight: 700;
+    font-size: 40px; line-height: 1.05; margin: 0 0 14px; color: #FFFBF3;
+  }
+  .intro-slots { display: flex; justify-content: center; gap: 8px; margin: 0 0 16px; }
+  .intro-slot {
+    flex: 0 1 48px; aspect-ratio: 1 / 1; border-radius: 50%; border: 3px dashed #FFD76A;
+    color: #FFD76A; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 28px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .intro-texto { font-size: 19px; font-weight: 600; line-height: 1.35; margin: 0 0 10px; }
+  .intro-premio { font-size: 19px; font-weight: 700; line-height: 1.3; color: #FFD76A; margin: 0 0 6px; }
+  .boton-empezar {
+    font-family: 'Baloo 2', sans-serif; font-size: 24px; font-weight: 700;
+    padding: 11px 30px; border: 0; border-radius: 15px; background: #FFD76A; color: #7A0F1B;
+    cursor: pointer; width: 100%; max-width: 280px; margin-top: 12px;
+    box-shadow: 0 6px 0 #B9801A; transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .boton-empezar:active { transform: translateY(3px); box-shadow: 0 3px 0 #B9801A; }
+
   /* ===== PANTALLA COMPACTA (sin scroll) ===== */
   body { padding: 10px 12px; min-height: 100vh; min-height: 100dvh; }
   .tarjeta { padding: 40px 18px 22px; }
@@ -767,6 +799,7 @@ const params = new URLSearchParams(window.location.search);
 const punto = parseInt(params.get("punto"), 10);
 
 let CONFIG = null;
+let introVista = false; // la pantalla de historia se muestra una vez, solo en el Reno 1
 
 // ── MÚSICA DE FONDO (img/Renos.mp3) ─────────────────────────────────────────
 // Suena sin cortes desde que carga la página hasta que llega el resultado de
@@ -989,8 +1022,28 @@ function mensajeUbicacion(p) {
   return (CONFIG.mensajesUbicacion && CONFIG.mensajesUbicacion[p]) || "";
 }
 
+// Pantalla de historia del Reno 1: se ve antes del formulario.
+function renderIntro() {
+  tarjeta.classList.add("tarjeta-intro");
+  const total = CONFIG.totalPuntos;
+  contenido.innerHTML = `
+    <p class="intro-etiqueta">Happy Fest Navideña</p>
+    <div class="intro-santa">🎅</div>
+    <h1 class="intro-titulo">¡Papá Noel perdió a sus ${total} renos!</h1>
+    <div class="intro-slots">${'<div class="intro-slot">?</div>'.repeat(total)}</div>
+    <p class="intro-texto">Ayudalo a encontrarlos: hay uno escondido en cada puesto, en orden.</p>
+    <p class="intro-premio">Si rescatás a los ${total}, participás del sorteo.</p>
+    <button type="button" id="btnEmpezar" class="boton-empezar">Empezar</button>`;
+  document.getElementById("btnEmpezar").addEventListener("click", () => {
+    introVista = true;
+    tarjeta.classList.remove("tarjeta-intro");
+    renderFormulario();
+  });
+}
+
 function renderFormulario() {
   const esPrimerPunto = punto === 1;
+  if (esPrimerPunto && !introVista) { renderIntro(); return; }
   const guardado = esPrimerPunto ? { tel: "", nombre: "", sellos: null } : leerGuardado(); // el Punto 1 nunca usa lo guardado
   if (guardado.tel && guardado.sellos && guardado.sellos[punto - 1]) {
     renderYaTenido(guardado);
@@ -1004,7 +1057,7 @@ function renderFormulario() {
     : "";
   contenido.innerHTML = `
     <h2>${nombrePunto(punto)}</h2>
-    ${esPrimerPunto ? `<p class="intro-reno">🎅 <b>¡Ho ho ho... tenemos un problema!</b><br>Papá Noel perdió a sus <b>${CONFIG.totalPuntos} renos</b> y sin ellos no puede salir en su trineo. ¡Necesita tu ayuda!<br>Cada reno se escondió en un puesto distinto del Happy Fest. Encontralos a todos, <b>en orden</b>, y participás del sorteo.</p>` : (reconocido ? "" : `<p class="subtitulo">Ingresá tu número de teléfono para registrar el reno que encontraste.</p>`)}
+    ${esPrimerPunto ? `<p class="subtitulo">Completá tus datos para rescatar al primer reno.</p>` : (reconocido ? "" : `<p class="subtitulo">Ingresá tu número de teléfono para registrar el reno que encontraste.</p>`)}
     ${bloqueRecordado}
     <form id="formSello">
       ${reconocido ? "" : '<label class="etiqueta-campo" for="campoTelefono">Número de teléfono</label>'}

@@ -63,33 +63,13 @@
     background: #F1F2F1;
     color: #24243A;
     font-family: 'Baloo 2', sans-serif;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: 1.2px;
-    padding: 4px 36px;
+    letter-spacing: 1.4px;
+    padding: 4px 38px;
     box-shadow: 0 3px 8px rgba(0,0,0,.16);
     border-top: 3px solid #009246;
     border-bottom: 3px solid #CE2B37;
-  }
-
-  .logo-envoltorio {
-    width: 116px;
-    height: 116px;
-    border-radius: 50%;
-    margin: 2px auto 16px;
-    padding: 4px;
-    background: conic-gradient(var(--color-primario), var(--color-acento), var(--color-amarillo), var(--color-secundario), var(--color-primario));
-    box-shadow: 0 5px 0 rgba(91,61,245,.16), 0 9px 22px rgba(36,36,58,.18);
-  }
-
-  .logo {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    display: block;
-    background: white;
-    border: 5px solid white;
   }
 
   .barra-superior {
@@ -451,7 +431,6 @@
 
   @media (max-width: 380px) {
     .tarjeta { padding: 28px 16px 26px; }
-    .logo-envoltorio { width: 100px; height: 100px; }
     h2 { font-size: 26px; }
     .pasaporte { gap: 7px; padding-left: 8px; padding-right: 8px; }
   }
@@ -684,8 +663,8 @@
   }
   .tarjeta-intro #barraSuperior, .tarjeta-intro #bannerFest { display: none !important; }
   .intro-etiqueta {
-    font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 15px;
-    letter-spacing: 1.6px; text-transform: uppercase; color: #FFD76A; margin: 0 0 4px;
+    font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: clamp(22px, 7vw, 30px);
+    line-height: 1.05; letter-spacing: 1px; text-transform: uppercase; color: #FFD76A; margin: 0 0 6px;
   }
   .intro-santa { font-size: 72px; line-height: 1; margin: 4px 0 8px; }
   .intro-titulo {
@@ -711,24 +690,21 @@
   /* ===== PANTALLA COMPACTA (sin scroll) ===== */
   body { padding: 10px 12px; min-height: 100vh; min-height: 100dvh; }
   .tarjeta { padding: 40px 18px 22px; }
-  .logo-envoltorio { width: 66px; height: 66px; margin: 0 auto 8px; padding: 3px; }
-  .logo { border-width: 3px; }
   .barra-superior { margin-bottom: 8px; }
-  .banner-fest { font-size: clamp(30px, 9vw, 42px); margin: 0 0 6px; }
-  h2 { font-size: 44px; line-height: 1.05; margin: 0 0 6px; }
+  .banner-fest { font-size: clamp(32px, 10vw, 50px); margin: 0 0 6px; }
+  .banner-fest span { white-space: nowrap; }
+  h2 { font-size: 56px; line-height: 1.05; margin: 0 0 6px; }
   .intro-reno { font-size: 14.5px; padding: 9px 12px; margin: 4px 0 2px; line-height: 1.35; }
   .etiqueta-campo { margin: 8px 2px 3px; }
   .input-telefono { font-size: 18px; padding: 10px 14px; margin: 3px 0 2px; }
   .boton-principal { font-size: 20px; padding: 9px 28px; margin-top: 12px; }
   @media (max-width: 380px) {
     .tarjeta { padding: 40px 14px 20px; }
-    .logo-envoltorio { width: 58px; height: 58px; }
-    h2 { font-size: 38px; }
+    h2 { font-size: 46px; }
   }
-  @media (max-height: 700px) { .logo-envoltorio { display: none; } }
   @media (max-height: 600px) {
     .barra-superior { display: none; }
-    .banner-fest { font-size: 28px; }
+    .banner-fest { font-size: 34px; }
     .intro-reno { font-size: 14px; }
   }
 </style>
@@ -752,9 +728,6 @@
   </div>
 
   <div class="tarjeta" id="tarjeta">
-    <div class="logo-envoltorio" id="logoEnvoltorio">
-      <img class="logo" id="logo" src="img/logo.jpg" alt="Logo" onerror="this.parentElement.style.display='none'">
-    </div>
     <div class="barra-superior" id="barraSuperior"></div>
     <p class="banner-fest" id="bannerFest">Happy Fest<br><span>🎄 Navideña 🎄</span></p>
     <div id="contenido">
@@ -1033,7 +1006,7 @@ function renderIntro() {
     <div class="intro-slots">${'<div class="intro-slot">?</div>'.repeat(total)}</div>
     <p class="intro-texto">Ayudalo a encontrarlos: hay uno escondido en cada puesto, en orden.</p>
     <p class="intro-premio">Si rescatás a los ${total}, participás del sorteo.</p>
-    <button type="button" id="btnEmpezar" class="boton-empezar">Empezar</button>`;
+    <button type="button" id="btnEmpezar" class="boton-empezar">¡Empezar!</button>`;
   document.getElementById("btnEmpezar").addEventListener("click", () => {
     introVista = true;
     tarjeta.classList.remove("tarjeta-intro");
@@ -1113,9 +1086,6 @@ function guardarSellos(sellos) {
 }
 
 function mostrarEncabezado() {
-  const logo = document.getElementById("logo");
-  const env = document.getElementById("logoEnvoltorio");
-  if (env && logo && logo.naturalWidth > 0) env.style.display = "";
   const barra = document.getElementById("barraSuperior");
   if (barra) barra.style.display = "";
   const banner = document.getElementById("bannerFest");
@@ -1372,7 +1342,6 @@ function playFireworksSound() {
 }
 
 function ocultarEncabezado() {
-  document.getElementById("logoEnvoltorio").style.display = "none";
   document.getElementById("barraSuperior").style.display = "none";
   const banner = document.getElementById("bannerFest");
   if (banner) banner.style.display = "none";

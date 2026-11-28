@@ -716,6 +716,15 @@
     .banner-fest { font-size: 34px; }
     .intro-reno { font-size: 14px; }
   }
+  /* ===== PANTALLA FINAL (Papá Noel contento + recompensa) ===== */
+  .final-santa-img { display: block; height: clamp(130px, 26vh, 220px); width: auto; max-width: 100%; margin: 0 auto 6px; }
+  .final-titulo { font-family: 'Mountains of Christmas', 'Baloo 2', cursive; color: #8E1B26; font-size: clamp(28px, 8.6vw, 38px); line-height: 1.1; margin: 0 0 8px; }
+  .final-etiqueta { font-size: 17px; font-weight: 700; color: #5E4A4A; margin: 4px 0 0; }
+  .final-premio { font-size: 21px; padding: 14px; margin: 6px 0 8px; }
+  @media (max-height: 760px) {
+    .final-santa-img { height: clamp(96px, 19vh, 140px); }
+    .final-premio { font-size: 19px; padding: 10px 12px; }
+  }
 </style>
 </head>
 <body>
@@ -1112,6 +1121,18 @@ function olvidarDatos() {
   renderFormulario();
 }
 
+// Pantalla final (después del último reno): Papá Noel contento, agradecimiento
+// y la recompensa, que sale del Excel (mensajeFinal).
+function htmlFinal(saludo) {
+  const mensajeFinal = (CONFIG.mensajeFinal && CONFIG.mensajeFinal.trim())
+    ? CONFIG.mensajeFinal.trim()
+    : "Ya estás anotado/a en el sorteo.";
+  return `<img class="final-santa-img" src="img/PapaNoel2.png" alt="Papá Noel contento" width="520" height="827" onerror="this.style.display='none'">
+    <h2 class="final-titulo">${saludo}¡Papá Noel te agradece mucho!</h2>
+    <p class="final-etiqueta">Como recompensa:</p>
+    <p class="exito exito-premio final-premio">${mensajeFinal}</p>`;
+}
+
 function renderYaTenido(guardado) {
   const sellos = guardado.sellos;
   const pendiente = sellos.findIndex(x => !x) + 1;
@@ -1122,10 +1143,7 @@ function renderYaTenido(guardado) {
     html += `<p class="ya-tenido">${saludo}¡a ese reno ya lo rescataste! 😄<br>Seguí buscando ${aReno(pendiente)}</p>`;
     if (ubic) html += `<p class="ubicacion">${ICONO_UBICACION}${ubic}</p>`;
   } else {
-    const mensajeFinal = (CONFIG.mensajeFinal && CONFIG.mensajeFinal.trim())
-      ? CONFIG.mensajeFinal.trim()
-      : "Ya estás anotado/a en el sorteo.";
-    html += `<p class="exito">🎄 ${saludo}¡ya encontraste a los ${CONFIG.totalPuntos} renos! ${mensajeFinal}</p>`;
+    html = htmlFinal(saludo);
   }
   html += `<p class="pista-cerrar">📱 Podés cerrar esta pestaña y escanear el próximo QR cuando quieras</p>`;
   html += `<p style="margin:4px 0 0"><button type="button" class="enlace-cambiar" onclick="olvidarDatos()">¿No sos vos? Cambiar</button></p>`;
@@ -1384,15 +1402,11 @@ function renderResultado(r) {
     return;
   }
 
-  const mensajeFinal = (CONFIG.mensajeFinal && CONFIG.mensajeFinal.trim())
-    ? CONFIG.mensajeFinal.trim()
-    : "Ya estás anotado/a en el sorteo.";
-
   if (r.yaEstabaCompletoAntes) {
-    html += renderPasaporte(r.sellos, null);
-    html += `<p class="exito">🎄 ${saludo}¡ya habías encontrado a los ${CONFIG.totalPuntos} renos! ${mensajeFinal}</p>`;
+    html = htmlFinal(saludo);
     html += `<p class="pista-cerrar">📱 Ya podés cerrar esta pestaña</p>`;
     contenido.innerHTML = html;
+    ocultarEncabezado();
     return;
   }
 
@@ -1409,8 +1423,7 @@ function renderResultado(r) {
     html += `<div class="exito exito-unido"><div class="linea-reno">🦌 ${saludo}¡encontraste ${aReno(punto)}!</div>`
           + (r.anotadoAhora ? `<div class="linea-completo">🎄 ¡Los ${CONFIG.totalPuntos} renos están de vuelta! Gracias a vos, Papá Noel ya puede salir en su trineo.</div>` : ``)
           + `</div>`;
-    html += `<p class="exito exito-premio">${mensajeFinal}</p>`;
-    html += `<p class="pista-cerrar">📱 Ya podés cerrar esta pestaña</p>`;
+    html += `<button type="button" id="btnFinal" class="boton-principal">¡Continuar!</button>`;
   } else {
     const proximoPendiente = r.puntoRecienGuardado ? r.puntoRecienGuardado + 1 : null;
     if (proximoPendiente && proximoPendiente <= CONFIG.totalPuntos) {
@@ -1427,6 +1440,11 @@ function renderResultado(r) {
   ocultarEncabezado();
 
   if (r.completo) {
+    const btnFinal = document.getElementById("btnFinal");
+    if (btnFinal) btnFinal.addEventListener("click", () => {
+      contenido.innerHTML = htmlFinal(saludo) + `<p class="pista-cerrar">📱 Ya podés cerrar esta pestaña</p>`;
+      window.scrollTo(0, 0);
+    });
     fireworksEffect();
     reproducirFinal(() => reproducirSanta(playFireworksSound));
     vibrar([100, 150, 60, 150, 100, 150, 60, 150, 100]);

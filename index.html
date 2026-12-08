@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>🎅 Los renos de Papá Noel · Happy Fest Navideña</title>
+<title>🎅 Los renos de Papá Noel · Búsqueda de renos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Quicksand:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -252,9 +252,9 @@
     padding: 12px 14px;
     line-height: 1.3;
   }
-  .exito-unido .linea-reno { font-size: 18px; font-weight: 700; }
+  .exito-unido .linea-reno { font-size: 22px; font-weight: 700; }
   .exito-unido .linea-completo {
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 600;
     margin-top: 6px;
     padding-top: 6px;
@@ -411,7 +411,7 @@
     transform: rotate(-4deg);
   }
 
-  .casillero.lleno:nth-of-type(2n) { transform: rotate(4deg); }
+  .celda:nth-child(2n) .casillero.lleno { transform: rotate(4deg); }
 
   .casillero.lleno img {
     width: 100%;
@@ -514,7 +514,7 @@
     margin: 0;
   }
 
-  /* ===== HAPPY FEST NAVIDEÑA ===== */
+  /* ===== BÚSQUEDA DE RENOS (tema navideño) ===== */
   body {
     background:
       radial-gradient(circle at 15% 10%, rgba(255,255,255,.16) 0 2px, transparent 3px) 0 0 / 90px 90px,
@@ -589,7 +589,7 @@
     border: 2px dashed #B3202A;
   }
   .pasaporte::before {
-    content: "✦ PASAPORTE HAPPY FEST ✦";
+    content: "✦ BÚSQUEDA DE RENOS ✦";
     font-family: 'Mountains of Christmas', 'Baloo 2', cursive;
     font-size: 18px; color: #8E1B26; letter-spacing: .4px; top: 8px;
   }
@@ -672,11 +672,16 @@
     font-family: 'Mountains of Christmas', 'Baloo 2', cursive; font-weight: 700;
     font-size: 40px; line-height: 1.05; margin: 0 0 14px; color: #FFFBF3;
   }
-  .intro-slots { display: flex; justify-content: center; gap: 8px; margin: 0 0 16px; }
+  .intro-slots { display: flex; justify-content: center; gap: 4px; margin: 0 0 16px; }
+  .intro-col { flex: 1 1 0; max-width: 62px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .intro-slot {
-    flex: 0 1 48px; aspect-ratio: 1 / 1; border-radius: 50%; border: 3px dashed #FFD76A;
+    width: 100%; max-width: 48px; aspect-ratio: 1 / 1; border-radius: 50%; border: 3px dashed #FFD76A;
     color: #FFD76A; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 28px;
     display: flex; align-items: center; justify-content: center;
+  }
+  .intro-nombre {
+    font-size: clamp(9px, 2.7vw, 12px); font-weight: 700; color: #FFD76A;
+    white-space: nowrap; letter-spacing: -.2px; line-height: 1.1;
   }
   .intro-texto { font-size: 19px; font-weight: 600; line-height: 1.35; margin: 0 0 10px; }
   .intro-premio { font-size: 19px; font-weight: 700; line-height: 1.3; color: #FFD76A; margin: 0 0 6px; }
@@ -689,11 +694,11 @@
   .boton-empezar:active { transform: translateY(3px); box-shadow: 0 3px 0 #B9801A; }
 
   @media (max-height: 760px) {
-    .intro-santa-img { height: clamp(96px, 17vh, 130px); margin: 0 auto 6px; }
-    .intro-titulo { font-size: 34px; margin-bottom: 10px; }
-    .intro-slots { margin-bottom: 10px; }
-    .intro-texto, .intro-premio { font-size: 17px; margin-bottom: 8px; }
-    .boton-empezar { font-size: 22px; padding: 9px 28px; margin-top: 8px; }
+    .intro-santa-img { height: clamp(90px, 15vh, 120px); margin: 0 auto 6px; }
+    .intro-titulo { font-size: 32px; margin-bottom: 8px; }
+    .intro-slots { margin-bottom: 8px; }
+    .intro-texto, .intro-premio { font-size: 17px; margin-bottom: 6px; }
+    .boton-empezar { font-size: 22px; padding: 9px 28px; margin-top: 6px; }
   }
 
   /* ===== PANTALLA COMPACTA (sin scroll) ===== */
@@ -725,6 +730,46 @@
     .final-santa-img { height: clamp(96px, 19vh, 140px); }
     .final-premio { font-size: 19px; padding: 10px 12px; }
   }
+
+  /* ===== V3.3: pantallas más limpias, letra grande, nombres de renos ===== */
+  .sello-grande { width: clamp(84px, 15vh, 120px); height: clamp(84px, 15vh, 120px); margin: 0 auto; }
+
+  .pasaporte { margin: 10px 0 10px; padding: 36px 10px 10px; gap: 8px; }
+  .pasaporte::before { font-size: 17px; }
+  .celda { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+  .celda .casillero { width: 100%; }
+  .nombre-reno {
+    font-size: clamp(8.5px, 2.5vw, 11px); font-weight: 700; color: #B59A9A;
+    white-space: nowrap; letter-spacing: -.2px; line-height: 1.1;
+  }
+  .nombre-reno.ok { color: #1E6B42; }
+
+  .exito-principal { font-size: 24px; padding: 12px 12px; margin: 0 0 8px; line-height: 1.2; }
+  .exito-principal .avance { display: block; font-size: 18px; font-weight: 600; margin-top: 4px; }
+
+  .proxima-parada { font-size: 22px; font-weight: 700; margin: 6px 0 6px; line-height: 1.2; }
+  .nombre-grande { font-size: 30px; font-family: 'Mountains of Christmas', 'Baloo 2', cursive; }
+
+  .ubicacion { font-size: 18px; font-weight: 700; padding: 9px 10px; line-height: 1.25; }
+  .ubicacion svg { width: 32px; height: 32px; }
+
+  .aviso { font-size: 20px; font-weight: 700; line-height: 1.3; padding: 12px 14px; margin: 0 0 8px; }
+  .ya-tenido { font-size: 21px; padding: 12px; margin: 0 0 8px; }
+  .exito-unido .linea-reno { font-size: 24px; }
+
+  .pista-cerrar { margin-top: 8px; font-size: 12px; }
+
+  @media (max-height: 720px) {
+    .sello-grande { width: 76px; height: 76px; }
+    .pasaporte { margin: 6px 0; }
+    .exito-principal { font-size: 21px; padding: 8px 10px; }
+    .exito-principal .avance { font-size: 16px; }
+    .proxima-parada { font-size: 19px; margin: 4px 0; }
+    .nombre-grande { font-size: 26px; }
+    .ubicacion { font-size: 16px; padding: 6px 8px; }
+    .ubicacion svg { width: 26px; height: 26px; }
+    .aviso, .ya-tenido { font-size: 18px; padding: 9px 12px; }
+  }
 </style>
 </head>
 <body>
@@ -747,7 +792,7 @@
 
   <div class="tarjeta" id="tarjeta">
     <div class="barra-superior" id="barraSuperior"></div>
-    <p class="banner-fest" id="bannerFest">Happy Fest<br><span>🎄 Navideña 🎄</span></p>
+    <p class="banner-fest" id="bannerFest">Búsqueda<br><span>🎄 de renos 🎄</span></p>
     <div id="contenido">
       <p class="subtitulo">Cargando...</p>
     </div>
@@ -763,7 +808,16 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxQchCtqbJ5gkovFnrD5MRL
 /* Número de versión de la página. Se muestra chiquito en la pantalla del
  * Punto 1 (abajo a la derecha de la tarjeta). Cambialo acá con cada
  * actualización que subas. */
-const APP_VERSION = "V3.2";
+const APP_VERSION = "V3.3";
+
+/* Nombres de los renos (fijos, no dependen del Excel). Clave = número de reno. */
+const NOMBRES_RENOS = {
+  1: "Cometa",
+  2: "Cupido",
+  3: "Trueno",
+  4: "Relámpago",
+  5: "Rodolfo"
+};
 
 /* Imágenes de sello por punto. Poné los archivos en site/img/ con estos
  * nombres, o cambiá las rutas acá. Si un punto no tiene imagen, se muestra
@@ -774,18 +828,6 @@ const IMAGENES_SELLO = {
   3: "img/sello-3.png",
   4: "img/sello-4.png",
   5: "img/sello-5.png"
-};
-
-/* Mensajito de cada reno cuando lo rescatan (clave = número de reno).
- * Cambiá las frases por las que quieras. Si un reno no tiene frase, no se
- * muestra nada. El nombre propio de cada reno (Rodolfo, Cometa...) se carga
- * en el Excel, en los nombres de los puntos. */
-const MENSAJES_RENO = {
-  1: "¡Gracias! Me escapé persiguiendo unas galletitas 🍪",
-  2: "¡Uf, qué frío hacía! Menos mal que me encontraste ❄️",
-  3: "Me escondí porque quería probar el chocolate caliente ☕",
-  4: "¡Estaba practicando mis saltos y me perdí! 🦌",
-  5: "¡Al fin! Ahora sí, ¡a volar con Papá Noel! ✨"
 };
 
 /* Frase de Papá Noel según cuántos renos lleva rescatados (clave = cantidad).
@@ -802,8 +844,6 @@ const FRASES_AVANCE = {
 const LOADER_MINIMO_MS = 1000;
 
 const ICONO_UBICACION = `<svg xmlns="http://www.w3.org/2000/svg" width="39" height="39" viewBox="0 0 24 24"><path fill="#FF2D2D" d="M12 2C7.58 2 4 5.58 4 10c0 5.25 6.72 11.34 7.15 11.72a1.25 1.25 0 0 0 1.7 0C13.28 21.34 20 15.25 20 10c0-4.42-3.58-8-8-8z"></path><circle cx="12" cy="10" r="3.3" fill="#ffffff"></circle></svg>`;
-
-const ICONO_QR = `<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" style="flex-shrink:0;vertical-align:-4px;margin-right:6px;"><rect x="2" y="2" width="8" height="8" rx="1.3" fill="none" stroke="#C8202F" stroke-width="2"></rect><rect x="5" y="5" width="2" height="2" fill="#C8202F"></rect><rect x="14" y="2" width="8" height="8" rx="1.3" fill="none" stroke="#C8202F" stroke-width="2"></rect><rect x="17" y="5" width="2" height="2" fill="#C8202F"></rect><rect x="2" y="14" width="8" height="8" rx="1.3" fill="none" stroke="#C8202F" stroke-width="2"></rect><rect x="5" y="17" width="2" height="2" fill="#C8202F"></rect><rect x="14" y="14" width="3" height="3" fill="#C8202F"></rect><rect x="19" y="14" width="3" height="3" fill="#C8202F"></rect><rect x="14" y="19" width="3" height="3" fill="#C8202F"></rect><rect x="19" y="19" width="3" height="3" fill="#C8202F"></rect></svg>`;
 
 const contenido = document.getElementById("contenido");
 const tarjeta = document.getElementById("tarjeta");
@@ -1013,21 +1053,19 @@ async function init() {
   }
 }
 
+// Nombre fijo del reno (Cometa, Cupido, Trueno, Relámpago, Rodolfo).
 function nombrePunto(p) {
-  const n = (CONFIG.nombresPuntos && CONFIG.nombresPuntos[p]) || ("Reno " + p);
-  return String(n).replace(/^Punto\s+(\d+)$/i, "Reno $1");
+  return NOMBRES_RENOS[p] || ("Reno " + p);
 }
 
-// "al Reno 2" (si el nombre es Reno N) o "a Rodolfo" (si en el Excel tiene nombre propio)
+// "a Cometa"
 function aReno(p) {
-  const n = nombrePunto(p);
-  return (/^Reno\s+\d+$/i.test(n) ? "al " : "a ") + "<b>" + n + "</b>";
+  return "a <b>" + nombrePunto(p) + "</b>";
 }
 
-// Texto del botón: "Rescatar reno 2" (o "Rescatar a Rodolfo" si en el Excel tiene nombre propio)
+// Texto del botón: "Rescatar a Cometa"
 function textoBotonRescatar(p) {
-  const n = nombrePunto(p);
-  return /^Reno\s+\d+$/i.test(n) ? "Rescatar reno " + n.replace(/^Reno\s+/i, "") : "Rescatar a " + n;
+  return "Rescatar a " + nombrePunto(p);
 }
 
 function mensajeUbicacion(p) {
@@ -1038,12 +1076,16 @@ function mensajeUbicacion(p) {
 function renderIntro() {
   tarjeta.classList.add("tarjeta-intro");
   const total = CONFIG.totalPuntos;
+  let slots = "";
+  for (let i = 1; i <= total; i++) {
+    slots += `<div class="intro-col"><div class="intro-slot">?</div><span class="intro-nombre">${escapeHtml(nombrePunto(i))}</span></div>`;
+  }
   contenido.innerHTML = `
-    <p class="intro-etiqueta">Happy Fest Navideña</p>
+    <p class="intro-etiqueta">Búsqueda de renos</p>
     <img class="intro-santa-img" src="img/PapaNoel1.png" alt="Papá Noel preocupado" width="520" height="741" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
     <div class="intro-santa" style="display:none">🎅</div>
     <h1 class="intro-titulo">¡Papá Noel perdió a sus ${total} renos!</h1>
-    <div class="intro-slots">${'<div class="intro-slot">?</div>'.repeat(total)}</div>
+    <div class="intro-slots">${slots}</div>
     <p class="intro-texto">Ayudalo a encontrarlos: hay uno escondido en cada puesto, en orden.</p>
     <p class="intro-premio">Si rescatás a los ${total}, participás del sorteo.</p>
     <button type="button" id="btnEmpezar" class="boton-empezar">¡Empezar!</button>`;
@@ -1234,20 +1276,24 @@ function elegirAlAzar(opciones) {
   return opciones[Math.floor(Math.random() * opciones.length)];
 }
 
+// Pasaporte: cada casillero lleva el nombre del reno debajo (también los pendientes).
 function renderPasaporte(sellos, puntoNuevo) {
   let html = `<div class="pasaporte" style="grid-template-columns:repeat(${CONFIG.totalPuntos},1fr);">`;
   sellos.forEach((lleno, i) => {
     const p = i + 1;
+    const nombre = escapeHtml(nombrePunto(p));
+    let casillero;
     if (lleno) {
       const esNuevo = p === puntoNuevo;
       const src = IMAGENES_SELLO[p];
       const contenidoCasillero = src
-        ? `<img src="${src}" alt="Reno ${p}" onerror="this.parentElement.innerHTML='<span class=&quot;check&quot;>✓</span>'">`
+        ? `<img src="${src}" alt="${nombre}" onerror="this.parentElement.innerHTML='<span class=&quot;check&quot;>✓</span>'">`
         : `<span class="check">✓</span>`;
-      html += `<div class="casillero lleno${esNuevo ? " nuevo" : ""}">${contenidoCasillero}</div>`;
+      casillero = `<div class="casillero lleno${esNuevo ? " nuevo" : ""}">${contenidoCasillero}</div>`;
     } else {
-      html += `<div class="casillero vacio"><span>${p}</span></div>`;
+      casillero = `<div class="casillero vacio"><span>${p}</span></div>`;
     }
+    html += `<div class="celda">${casillero}<span class="nombre-reno${lleno ? " ok" : ""}">${nombre}</span></div>`;
   });
   return html + `</div>`;
 }
@@ -1406,25 +1452,25 @@ function renderResultado(r) {
   apagarMusicaFondo();
   const versionTagEl = document.getElementById("versionTag");
   if (versionTagEl) versionTagEl.style.display = "block";
-  const nombreActual = nombrePunto(punto);
   const nombreCorto = primerNombre(r.nombre);
   const saludo = nombreCorto ? (nombreCorto + ", ") : "";
   let html = "";
 
   if (!r.ok) {
     html += renderPasaporte(r.sellos, null);
-        const ubic = mensajeUbicacion(r.puntoPendiente);
+    const ubic = mensajeUbicacion(r.puntoPendiente);
     const lineaUbicacion = ubic ? `<p class="ubicacion">${ICONO_UBICACION}${ubic}</p>` : "";
 
     if (r.motivo === "debe_empezar_por_1") {
-      html += `<p class="aviso">🎅 ¡Epa! Todavía no empezaste la búsqueda. Empezá por ${aReno(1)} para encontrar tu primer reno</p>${lineaUbicacion}`;
+      html += `<p class="aviso">🎅 ¡Epa! Todavía no empezaste.<br>Empezá por <b>${nombrePunto(1)}</b></p>${lineaUbicacion}`;
     } else if (r.motivo === "ya_tenia_este_punto") {
-      html += `<p class="aviso" style="font-size:17px;">${saludo}¡A ese reno ya lo rescataste! 😄<br>Seguí buscando ${aReno(r.puntoPendiente)}</p>${lineaUbicacion}`;
+      html += `<p class="aviso">${saludo}¡A ese reno ya lo rescataste! 😄<br>Seguí buscando ${aReno(r.puntoPendiente)}</p>${lineaUbicacion}`;
     } else if (r.motivo === "orden_incorrecto") {
-      html += `<p class="aviso">${saludo}¡Epa, los renos se esconden en fila! Primero tenés que encontrar ${aReno(r.puntoPendiente)}</p>${lineaUbicacion}`;
+      html += `<p class="aviso">${saludo}¡Epa, los renos se esconden en fila!<br>Primero encontrá ${aReno(r.puntoPendiente)}</p>${lineaUbicacion}`;
     }
     html += `<p class="pista-cerrar">📱 Podés cerrar esta pestaña y escanear el próximo QR cuando quieras</p>`;
     contenido.innerHTML = html;
+    ocultarEncabezado();
     reproducirSonidoError();
     return;
   }
@@ -1439,30 +1485,23 @@ function renderResultado(r) {
 
   const srcGrande = IMAGENES_SELLO[r.puntoRecienGuardado];
   if (srcGrande) {
-    html += `<div class="sello-grande"><img src="${srcGrande}" alt="Reno ${r.puntoRecienGuardado}" onerror="this.parentElement.style.display='none'"></div>`;
+    html += `<div class="sello-grande"><img src="${srcGrande}" alt="${escapeHtml(nombrePunto(r.puntoRecienGuardado))}" onerror="this.parentElement.style.display='none'"></div>`;
   }
   html += renderPasaporte(r.sellos, r.puntoRecienGuardado);
-  if (!r.completo) {
-    const msgReno = MENSAJES_RENO[r.puntoRecienGuardado] || "";
-    html += `<p class="exito exito-principal">🦌 ${saludo}¡encontraste ${aReno(punto)}!<br>
-      ${msgReno ? `<span style="font-size:16px;font-weight:600;">“${msgReno}”</span><br>` : ""}
-      <span style="font-size:16px;font-weight:600;">${fraseAvance(r.sellos)}</span></p>`;
-  }
 
   if (r.completo) {
-    const msgUltimo = MENSAJES_RENO[punto] || "";
-    html += `<div class="exito exito-unido"><div class="linea-reno">🦌 ${saludo}¡encontraste ${aReno(punto)}!${msgUltimo ? `<br><span style="font-size:15px;font-weight:600;">“${msgUltimo}”</span>` : ""}</div>`
+    html += `<div class="exito exito-unido"><div class="linea-reno">🦌 ${saludo}¡encontraste ${aReno(punto)}!</div>`
           + (r.anotadoAhora ? `<div class="linea-completo">🎄 ¡Los ${CONFIG.totalPuntos} renos están de vuelta! Gracias a vos, Papá Noel ya puede salir en su trineo.</div>` : ``)
           + `</div>`;
     html += `<button type="button" id="btnFinal" class="boton-principal">¡Continuar!</button>`;
   } else {
+    html += `<p class="exito exito-principal">🦌 ${saludo}¡encontraste ${aReno(punto)}!
+      <span class="avance">${fraseAvance(r.sellos)}</span></p>`;
     const proximoPendiente = r.puntoRecienGuardado ? r.puntoRecienGuardado + 1 : null;
     if (proximoPendiente && proximoPendiente <= CONFIG.totalPuntos) {
       const ubic = mensajeUbicacion(proximoPendiente);
-      if (ubic) {
-        html += `<p class="proxima-parada">Ahora a buscar ${aReno(proximoPendiente).replace("<b>", "<b style=\"font-size:24px;\">")}.<br>¡Vamos por ese QR! ${ICONO_QR}</p>`;
-        html += `<p class="ubicacion">${ICONO_UBICACION}${ubic}</p>`;
-      }
+      html += `<p class="proxima-parada">Ahora buscá a <span class="nombre-grande">${nombrePunto(proximoPendiente)}</span></p>`;
+      if (ubic) html += `<p class="ubicacion">${ICONO_UBICACION}${ubic}</p>`;
     }
     html += `<p class="pista-cerrar">📱 Podés cerrar esta pestaña y escanear el próximo QR cuando quieras</p>`;
   }

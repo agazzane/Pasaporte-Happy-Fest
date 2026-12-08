@@ -763,7 +763,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxQchCtqbJ5gkovFnrD5MRL
 /* Número de versión de la página. Se muestra chiquito en la pantalla del
  * Punto 1 (abajo a la derecha de la tarjeta). Cambialo acá con cada
  * actualización que subas. */
-const APP_VERSION = "V3.1";
+const APP_VERSION = "V3.2";
 
 /* Imágenes de sello por punto. Poné los archivos en site/img/ con estos
  * nombres, o cambiá las rutas acá. Si un punto no tiene imagen, se muestra
@@ -774,6 +774,27 @@ const IMAGENES_SELLO = {
   3: "img/sello-3.png",
   4: "img/sello-4.png",
   5: "img/sello-5.png"
+};
+
+/* Mensajito de cada reno cuando lo rescatan (clave = número de reno).
+ * Cambiá las frases por las que quieras. Si un reno no tiene frase, no se
+ * muestra nada. El nombre propio de cada reno (Rodolfo, Cometa...) se carga
+ * en el Excel, en los nombres de los puntos. */
+const MENSAJES_RENO = {
+  1: "¡Gracias! Me escapé persiguiendo unas galletitas 🍪",
+  2: "¡Uf, qué frío hacía! Menos mal que me encontraste ❄️",
+  3: "Me escondí porque quería probar el chocolate caliente ☕",
+  4: "¡Estaba practicando mis saltos y me perdí! 🦌",
+  5: "¡Al fin! Ahora sí, ¡a volar con Papá Noel! ✨"
+};
+
+/* Frase de Papá Noel según cuántos renos lleva rescatados (clave = cantidad).
+ * El último reno (5) tiene su propia pantalla final, por eso no está acá. */
+const FRASES_AVANCE = {
+  1: "¡Buen comienzo! 🎅",
+  2: "¡Vas muy bien, seguí así!",
+  3: "¡Ya pasaste la mitad! 🎄",
+  4: "¡Falta UNO solo! 🔥"
 };
 
 /* Tiempo mínimo (ms) que se muestra el QR girando antes de pasar al
@@ -1203,6 +1224,12 @@ function primerNombre(nombreCompleto) {
   return String(nombreCompleto).trim().split(/\s+/)[0];
 }
 
+// Frase de Papá Noel según cuántos renos lleva rescatados.
+function fraseAvance(sellos) {
+  const n = sellos.filter(Boolean).length;
+  return FRASES_AVANCE[n] || "Papá Noel te lo agradece.";
+}
+
 function elegirAlAzar(opciones) {
   return opciones[Math.floor(Math.random() * opciones.length)];
 }
@@ -1416,11 +1443,15 @@ function renderResultado(r) {
   }
   html += renderPasaporte(r.sellos, r.puntoRecienGuardado);
   if (!r.completo) {
-    html += `<p class="exito exito-principal">🦌 ${saludo}¡encontraste ${aReno(punto)}!<br><span style="font-size:16px;font-weight:600;">Papá Noel te lo agradece.</span></p>`;
+    const msgReno = MENSAJES_RENO[r.puntoRecienGuardado] || "";
+    html += `<p class="exito exito-principal">🦌 ${saludo}¡encontraste ${aReno(punto)}!<br>
+      ${msgReno ? `<span style="font-size:16px;font-weight:600;">“${msgReno}”</span><br>` : ""}
+      <span style="font-size:16px;font-weight:600;">${fraseAvance(r.sellos)}</span></p>`;
   }
 
   if (r.completo) {
-    html += `<div class="exito exito-unido"><div class="linea-reno">🦌 ${saludo}¡encontraste ${aReno(punto)}!</div>`
+    const msgUltimo = MENSAJES_RENO[punto] || "";
+    html += `<div class="exito exito-unido"><div class="linea-reno">🦌 ${saludo}¡encontraste ${aReno(punto)}!${msgUltimo ? `<br><span style="font-size:15px;font-weight:600;">“${msgUltimo}”</span>` : ""}</div>`
           + (r.anotadoAhora ? `<div class="linea-completo">🎄 ¡Los ${CONFIG.totalPuntos} renos están de vuelta! Gracias a vos, Papá Noel ya puede salir en su trineo.</div>` : ``)
           + `</div>`;
     html += `<button type="button" id="btnFinal" class="boton-principal">¡Continuar!</button>`;
